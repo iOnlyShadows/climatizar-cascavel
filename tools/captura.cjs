@@ -6,8 +6,8 @@ require("fs").mkdirSync(out, { recursive: true });
 (async () => {
   const b = await puppeteer.launch({ executablePath: "C:/Program Files/Google/Chrome/Application/chrome.exe", headless: "new" });
   const casos = [
-    ["desktop-claro", 1366, 800, "light"], ["desktop-escuro", 1366, 800, "dark"],
-    ["celular-claro", 390, 844, "light"],
+    ["desktop", 1366, 800, "light"],
+    ["celular", 390, 844, "light"],
   ];
   for (const [nome, w, h, tema] of casos) {
     const p = await b.newPage();

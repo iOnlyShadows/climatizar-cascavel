@@ -43,7 +43,7 @@ const schema = {
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
     <html lang="pt-BR" className={poppins.variable}>
-      <body className="grao bg-marinho">
+      <body className="bg-marinho">
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(schema) }} />
         {children}
       </body>

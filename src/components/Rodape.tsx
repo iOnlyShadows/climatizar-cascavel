@@ -17,7 +17,7 @@ export function Rodape() {
           <a href={whatsLink()} target="_blank" rel="noopener" className="font-semibold text-texto hover:text-ciano">{WHATSAPP_VISIVEL}</a>
           <p>Cascavel Velho, Cascavel-PR</p>
         </div>
-        <p className="text-[0.8rem]">Fotos de serviços: ilustrativas (Unsplash). Vídeo e desenho do aparelho feitos para a Climatizar.</p>
+        <p className="text-[0.8rem]">Fotos de serviços: ilustrativas (Unsplash). Desenhos do aparelho feitos para a Climatizar.</p>
       </div>
     </footer>
   );

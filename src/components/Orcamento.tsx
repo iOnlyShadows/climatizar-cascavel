@@ -74,7 +74,7 @@ const enviarCRM = async (lead: Lead) => {
 };
 
 const campo =
-  "w-full min-h-[52px] rounded-xl border-[1.5px] border-ciano/20 bg-fundo px-4 py-3 text-base text-texto placeholder:text-[#8fa9c2] transition-[border-color,box-shadow] focus:border-ciano focus:shadow-[0_0_0_3px_rgba(145,212,245,0.25)] focus:outline-none aria-[invalid=true]:border-[#ffb4a9]";
+  "w-full min-h-[52px] rounded-xl border-[1.5px] border-texto/15 bg-marinho px-4 py-3 text-base text-texto placeholder:text-[#8fa9c2] transition-[border-color,box-shadow] focus:border-ciano focus:shadow-[0_0_0_3px_rgba(145,212,245,0.25)] focus:outline-none aria-[invalid=true]:border-[#ffb4a9]";
 const rotulo = "text-[0.92rem] font-semibold";
 
 export function Orcamento() {
@@ -142,8 +142,7 @@ export function Orcamento() {
   };
 
   return (
-    <section id="orcamento" className="relative overflow-hidden bg-[linear-gradient(170deg,#031327_0%,#062447_45%,#0a3a74_100%)] py-28 md:py-40">
-      <div className="pointer-events-none absolute left-1/2 top-0 h-px w-[80%] -translate-x-1/2 bg-[linear-gradient(90deg,transparent,rgba(145,212,245,0.5),transparent)]" aria-hidden />
+    <section id="orcamento" className="relative overflow-hidden bg-marinho py-28 md:py-40">
       <div className="relative mx-auto grid max-w-[1320px] gap-14 px-5 md:px-8 lg:grid-cols-[0.85fr_1.15fr] lg:gap-20">
         <div>
           <Titulo>
@@ -154,8 +153,8 @@ export function Orcamento() {
             <ol className="mt-10 grid gap-6">
               {passos.map(({ Icone, titulo, texto }) => (
                 <li key={titulo} className="flex gap-4">
-                  <span className="flex size-12 shrink-0 items-center justify-center rounded-xl bg-ciano/10 text-ciano">
-                    <Icone size={24} weight="duotone" aria-hidden />
+                  <span className="flex size-12 shrink-0 items-center justify-center rounded-xl border border-texto/15 text-ciano">
+                    <Icone size={24} weight="light" aria-hidden />
                   </span>
                   <div>
                     <h3 className="font-semibold">{titulo}</h3>
@@ -178,7 +177,7 @@ export function Orcamento() {
         </div>
 
         <Revela atraso={0.15}>
-          <form ref={form} onSubmit={enviar} noValidate className="grid gap-5 rounded-3xl border border-ciano/15 bg-marinho/85 p-6 shadow-[0_40px_80px_-40px_rgba(0,8,24,0.9)] backdrop-blur md:p-10">
+          <form ref={form} onSubmit={enviar} noValidate className="grid gap-5 rounded-3xl border border-texto/10 bg-fundo p-6 md:p-10">
             <div className="grid gap-2">
               <label htmlFor="nome" className={rotulo}>Seu nome</label>
               <input id="nome" name="nome" autoComplete="name" required className={campo} aria-invalid={!!erros.nome} aria-describedby="erro-nome" onInput={revalidar} />
@@ -264,7 +263,7 @@ export function Orcamento() {
             <button
               type="submit"
               disabled={enviando}
-              className="inline-flex h-14 w-full items-center justify-center gap-2.5 rounded-full bg-ciano font-semibold text-fundo shadow-[0_12px_40px_-12px_rgba(145,212,245,0.7)] transition-[background-color,transform] duration-300 hover:bg-ciano-forte active:scale-[0.98] disabled:cursor-progress disabled:opacity-60"
+              className="inline-flex h-14 w-full items-center justify-center gap-2.5 rounded-full bg-ciano font-semibold text-fundo transition-[background-color,transform] duration-300 hover:bg-ciano-forte active:scale-[0.98] disabled:cursor-progress disabled:opacity-60"
             >
               <WhatsappLogo size={22} weight="bold" aria-hidden />
               Enviar pelo WhatsApp

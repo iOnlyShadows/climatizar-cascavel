@@ -17,7 +17,7 @@ function Ponto({ p, limite, quando, texto }: { p: MotionValue<number>; limite: n
   const opacidade = useTransform(aceso, [0, 1], [0.45, 1]);
   return (
     <li className="relative pl-14">
-      <motion.span style={{ borderColor: cor, boxShadow: useTransform(aceso, (a) => `0 0 ${a * 22}px rgba(145,212,245,${a * 0.8})`) }} className="absolute left-[9px] top-1.5 size-[22px] rounded-full border-[3px] bg-marinho" />
+      <motion.span style={{ borderColor: cor }} className="absolute left-[10px] top-2 size-[20px] rounded-full border-2 bg-marinho" />
       <motion.div style={{ opacity: opacidade }}>
         <span className="block text-[clamp(1.6rem,3vw,2.2rem)] font-bold tracking-[-0.02em]">{quando}</span>
         <p className="mt-1 max-w-[34ch] text-texto-2">{texto}</p>
@@ -37,8 +37,8 @@ export function Lembrete() {
     <section id="lembrete" className="relative mx-auto grid max-w-[1320px] gap-16 px-5 py-28 md:px-8 md:py-40 lg:grid-cols-2 lg:items-center lg:gap-24">
       <div>
         <Revela>
-          <span className="mb-6 inline-flex size-14 items-center justify-center rounded-2xl bg-ciano/12 text-ciano">
-            <BellRinging size={30} weight="duotone" aria-hidden />
+          <span className="mb-6 inline-flex size-14 items-center justify-center rounded-2xl border border-texto/15 text-ciano">
+            <BellRinging size={30} weight="light" aria-hidden />
           </span>
         </Revela>
         <Titulo>A gente avisa quando for hora da próxima limpeza</Titulo>
@@ -52,12 +52,12 @@ export function Lembrete() {
         </Revela>
       </div>
 
-      <ol ref={ref} aria-label="Frequência recomendada de higienização" className="relative grid gap-14 rounded-3xl border border-ciano/12 bg-sup/50 p-8 md:p-12">
+      <ol ref={ref} aria-label="Frequência recomendada de higienização" className="relative grid gap-14 rounded-3xl border border-texto/10 p-8 md:p-12">
         {/* trilho do ar entre os pontos */}
-        <span className="absolute bottom-[4.5rem] left-[calc(2rem+19px)] top-[3.6rem] w-[2px] bg-ciano/15 md:left-[calc(3rem+19px)]" aria-hidden />
+        <span className="absolute bottom-[4.5rem] left-[calc(2rem+19px)] top-[3.6rem] w-px bg-texto/15 md:left-[calc(3rem+19px)]" aria-hidden />
         <motion.span
           style={{ scaleY: prog, originY: 0 }}
-          className="absolute bottom-[4.5rem] left-[calc(2rem+19px)] top-[3.6rem] w-[2px] bg-ciano shadow-[0_0_12px_rgba(145,212,245,0.9)] md:left-[calc(3rem+19px)]"
+          className="absolute bottom-[4.5rem] left-[calc(2rem+19px)] top-[3.6rem] w-px bg-ciano md:left-[calc(3rem+19px)]"
           aria-hidden
         />
         {pontos.map((pt, i) => (

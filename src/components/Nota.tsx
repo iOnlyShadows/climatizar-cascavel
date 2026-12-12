@@ -27,8 +27,7 @@ export function Nota() {
   }, [visto, reduzir, nota, total]);
 
   return (
-    <section id="avaliacoes" className="relative overflow-hidden border-y border-ciano/10 bg-[linear-gradient(120deg,#041a36,#0a3a74_60%,#0f56a3)] py-24 md:py-32">
-      <div className="pointer-events-none absolute -right-24 top-1/2 size-[520px] -translate-y-1/2 rounded-full bg-ciano/10 blur-[120px]" aria-hidden />
+    <section id="avaliacoes" className="relative overflow-hidden border-y border-texto/10 bg-fundo py-24 md:py-32">
       <div ref={ref} className="relative mx-auto grid max-w-[1320px] items-center gap-10 px-5 md:grid-cols-[auto_1fr] md:gap-20 md:px-8">
         <motion.span className="text-[clamp(7rem,18vw,15rem)] font-bold leading-[0.85] tracking-[-0.06em] text-ciano tabular-nums">{notaTxt}</motion.span>
         <div>

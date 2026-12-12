@@ -5,7 +5,7 @@ Prévia de venda (sem contato com o negócio) no ar em https://ionlyshadows.gith
 ## Stack
 
 - Next.js 16 (App Router) com exportação estática (`output: "export"`), Tailwind 4, Motion (`motion/react`), Lenis para rolagem suave, ícones Phosphor, Poppins via `next/font`.
-- Vídeo de abertura feito em Remotion na pasta `video/` (desenho do split soprando ar, loop de 12 s). Formatos: `AberturaLarga` 1920x1080 e `AberturaAlta` 1080x1920. Render: `cd video && npx remotion render AberturaLarga ../public/video/abertura-larga.mp4 --codec=h264 --crf=26`.
+- Direção visual: desenho do aparelho em traço único, estilo logo de linha, sem brilho nem neon. A única luz da página é o fio de ar da margem esquerda. O desenho fica em `src/components/Split.tsx` e é reaproveitado na abertura e na cena da rolagem.
 - Push na `main` publica pelo GitHub Actions (`.github/workflows/pages.yml`).
 
 ## Rodar
@@ -19,10 +19,10 @@ Capturas por ponto de rolagem: `node tools/cenas.cjs http://localhost:5178/ capt
 
 ## Seções e movimento
 
-1. Abertura: vídeo em tela cheia (recorte vertical abaixo de 1024 px), título entra com desfoque, vídeo aproxima ao rolar.
-2. "Ligando" (fixa por 4 telas de rolagem): o desenho do split liga, a aleta abre, o leque de ar sai e o visor desce de 32° para 23°, com quatro etapas de texto (calor, instalação, higienização, conta de luz).
-3. Fio de ar: corrente desenhada na margem esquerda (telas largas) que acompanha a rolagem até o formulário.
-4. Serviços (bento com luz que segue o ponteiro), sinais de que precisa limpar, lembrete (linha do tempo percorrida pelo ar), nota 5,0 / 188 com contagem, dúvidas, orçamento.
+1. Abertura: o contorno do split se desenha, o visor acende, a aleta abre e as correntes de ar saem. É interativa: o controle liga, desliga e muda a temperatura (mais frio, mais correntes e mais rápidas) e o ar se inclina na direção do ponteiro.
+2. Cena da instalação (fixa por 3,8 telas de rolagem): calor subindo no quarto, a parede e a tubulação se desenham até a condensadora (ventilador gira com a rolagem), o filtro sai para limpeza e volta, e o ar sai com a temperatura chegando a 23°.
+3. Fio de ar: corrente com ponto de luz na margem esquerda (telas largas), acompanhando a rolagem até o formulário.
+4. Serviços em mosaico, sinais de que precisa limpar, lembrete (linha do tempo percorrida pela rolagem), nota 5,0 / 188 com contagem, dúvidas, orçamento.
 
 Tudo respeita `prefers-reduced-motion`.
 

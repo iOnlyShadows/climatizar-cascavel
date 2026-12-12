@@ -1,0 +1,64 @@
+@import "tailwindcss";
+
+/* Identidade da Climatizar (Instagram): marinho para royal, ciano da logo como destaque.
+   Tema único azul. Raio: 24px em blocos grandes, 16px em cartões, 12px em campos, pílula em botões. */
+@theme {
+  --color-marinho: #031327;
+  --color-fundo: #062447;
+  --color-fundo-2: #0a3060;
+  --color-sup: #0d3a70;
+  --color-sup-2: #11458a;
+  --color-ciano: #91d4f5;
+  --color-ciano-forte: #b8e5fa;
+  --color-royal: #1f86d8;
+  --color-texto: #f2f8fd;
+  --color-texto-2: #b3c9df;
+  --color-calor: #ff9a52;
+  --font-sans: var(--font-poppins), system-ui, sans-serif;
+}
+
+html {
+  background: var(--color-marinho);
+  color: var(--color-texto);
+  -webkit-font-smoothing: antialiased;
+}
+html.lenis, html.lenis body { height: auto; }
+.lenis.lenis-smooth { scroll-behavior: auto !important; }
+
+body { font-family: var(--font-sans); }
+
+::selection { background: var(--color-ciano); color: var(--color-fundo); }
+
+:focus-visible { outline: 3px solid var(--color-ciano); outline-offset: 3px; border-radius: 6px; }
+
+/* fluxo contínuo das linhas de ar */
+@keyframes sopro { to { stroke-dashoffset: -1000; } }
+.sopro { animation: sopro 7s linear infinite; }
+.sopro-lento { animation: sopro 12s linear infinite; }
+
+/* flocos de frio caindo do leque de ar */
+@keyframes floco {
+  0% { transform: translateY(0); opacity: 0; }
+  15% { opacity: .85; }
+  100% { transform: translateY(620px); opacity: 0; }
+}
+.floco { animation: floco 6s linear infinite; }
+
+/* cartão com luz que segue o ponteiro (variáveis atualizadas sem React) */
+.holofote { position: relative; isolation: isolate; }
+.holofote::before {
+  content: ""; position: absolute; inset: 0; border-radius: inherit; z-index: -1; pointer-events: none;
+  background: radial-gradient(420px circle at var(--mx, 50%) var(--my, 50%), rgb(145 212 245 / .16), transparent 60%);
+  opacity: 0; transition: opacity .4s;
+}
+.holofote:hover::before { opacity: 1; }
+
+.grao::after {
+  content: ""; position: fixed; inset: 0; pointer-events: none; z-index: 60; opacity: .05;
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sopro, .sopro-lento, .floco { animation: none; }
+  html { scroll-behavior: auto; }
+}

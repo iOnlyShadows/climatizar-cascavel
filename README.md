@@ -1,67 +1,48 @@
 # Climatizar Cascavel: landing de orçamento
 
-Página estática (HTML + CSS + JS puro, sem build) para a **Climatizar Cascavel Ar-condicionado** (Cascavel Velho, Cascavel-PR).
-Status: **prévia de venda no ar em https://ionlyshadows.github.io/climatizar-cascavel/** (GitHub Pages, push na `main` publica). Nenhum contato foi feito com o negócio.
+Prévia de venda (sem contato com o negócio) no ar em https://ionlyshadows.github.io/climatizar-cascavel/ com `noindex` e `robots.txt` bloqueando buscadores. Ao ir para o domínio do cliente: tirar o `robots` de `src/app/layout.tsx`, apagar `public/robots.txt` e publicar sem `BASE_PATH`.
 
-A prévia está com `noindex` e `robots.txt` bloqueando indexação, porque ainda não foi autorizada pela Climatizar. **Remover os dois ao publicar no domínio do cliente**, senão o site não aparece no Google.
+## Stack
 
-## Arquivos
+- Next.js 16 (App Router) com exportação estática (`output: "export"`), Tailwind 4, Motion (`motion/react`), Lenis para rolagem suave, ícones Phosphor, Poppins via `next/font`.
+- Vídeo de abertura feito em Remotion na pasta `video/` (desenho do split soprando ar, loop de 12 s). Formatos: `AberturaLarga` 1920x1080 e `AberturaAlta` 1080x1920. Render: `cd video && npx remotion render AberturaLarga ../public/video/abertura-larga.mp4 --codec=h264 --crf=26`.
+- Push na `main` publica pelo GitHub Actions (`.github/workflows/pages.yml`).
 
-| Arquivo | O que tem |
-|---|---|
-| `index.html` | Página, SEO (title, description, Open Graph, schema `HVACBusiness` com nota 5,0 / 188 avaliações) |
-| `styles.css` | Visual: tema claro/escuro automático, 1 cor de destaque (petróleo), raio 14px |
-| `app.js` | Animação de entrada, máscara do telefone, validação, envio pelo WhatsApp e gancho do CRM |
-| `img/` | 4 fotos ilustrativas do Unsplash (licença livre) em WebP |
-| `tools/captura.cjs` | Tira prints desktop/celular/escuro com o servidor local rodando na porta 5178 |
+## Rodar
 
-Rodar local: servidor `climatizar` no `D:\Projetos\.claude\launch.json` (ou `python -m http.server 5178` dentro desta pasta).
+```
+npm install
+npm run dev
+```
 
-## Seções
+Capturas por ponto de rolagem: `node tools/cenas.cjs http://localhost:5178/ capturas 1440 900`.
 
-1. Hero (manchete, orçamento, WhatsApp) → 2. Nota 5,0 no Google → 3. Serviços (bento: instalação, higienização, manutenção, troca de lugar, empresas) → 4. Sinais de que precisa de limpeza → 5. **Lembrete de higienização** (6 ou 12 meses) → 6. Como funciona → 7. Avaliações (placeholders) → 8. Dúvidas → 9. Formulário de orçamento.
+## Seções e movimento
 
-## Como o formulário funciona hoje
+1. Abertura: vídeo em tela cheia (recorte vertical abaixo de 1024 px), título entra com desfoque, vídeo aproxima ao rolar.
+2. "Ligando" (fixa por 4 telas de rolagem): o desenho do split liga, a aleta abre, o leque de ar sai e o visor desce de 32° para 23°, com quatro etapas de texto (calor, instalação, higienização, conta de luz).
+3. Fio de ar: corrente desenhada na margem esquerda (telas largas) que acompanha a rolagem até o formulário.
+4. Serviços (bento com luz que segue o ponteiro), sinais de que precisa limpar, lembrete (linha do tempo percorrida pelo ar), nota 5,0 / 188 com contagem, dúvidas, orçamento.
 
-Ao enviar: valida nome, WhatsApp e serviço → monta o lead → guarda numa fila local (`localStorage`, chave `climatizar_leads_v1`, últimos 50) → abre o WhatsApp `5545991156828` com a mensagem pronta → se `CONFIG.crmEndpoint` estiver preenchido em `app.js`, manda o lead por POST em paralelo (timeout de 4 s; se falhar, o WhatsApp segue sendo o canal garantido).
+Tudo respeita `prefers-reduced-motion`.
 
-### Formato do lead (o que o CRM recebe)
+## Formulário e CRM
+
+O formulário valida, abre o WhatsApp da Climatizar com a mensagem pronta e guarda o lead no `localStorage` (`climatizar_leads_v1`, últimos 50). Se `CRM_ENDPOINT` em `src/lib/config.ts` tiver uma URL, o lead também vai por POST (JSON):
 
 ```json
 {
-  "nome": "Rosana Kuhn",
-  "whatsapp": "5545999887766",
-  "servico": "Instalação | Higienização | Manutenção ou conserto | Desinstalação ou troca de lugar | Ainda não sei",
-  "aparelhos": 1,
-  "btus": "Não sei | 9.000 BTUs | ...",
-  "bairro": "",
-  "mensagem": "",
-  "lembrete": true,
-  "lembrete_meses": 6,
-  "origem": "utm_source, domínio de origem ou 'direto'",
-  "campanha": null,
-  "criado_em": "2026-12-12T17:42:03.383Z"
+  "nome": "Ana", "whatsapp": "5545999887766", "servico": "Higienização",
+  "aparelhos": 2, "btus": "12.000 BTUs", "bairro": "Centro", "mensagem": "",
+  "lembrete": true, "lembrete_meses": 6,
+  "origem": "google-perfil", "campanha": null, "criado_em": "2026-12-12T18:00:00.000Z"
 }
 ```
 
-## Ligar ao CRM (próximo passo, não feito)
+O lembrete conta a partir do serviço feito (não do pedido): o CRM marca a data quando o serviço é concluído e agenda o aviso para `lembrete_meses` depois.
 
-1. Criar a tabela de clientes/serviços (ex.: Supabase) com `ultimo_servico_em` e `proximo_lembrete_em`.
-2. Uma função (edge function) recebe o POST acima e grava o lead.
-3. Quando o serviço for **feito**, marcar `ultimo_servico_em`; `proximo_lembrete_em = ultimo_servico_em + lembrete_meses`.
-4. Rotina diária lista quem vence nos próximos 7 dias e gera a mensagem de lembrete (envio manual por link `wa.me` ou API oficial do WhatsApp).
-5. Colocar a URL da função em `CONFIG.crmEndpoint` no `app.js`.
+## Pendências
 
-Importante: o lembrete conta a partir do **serviço feito**, não do pedido de orçamento.
-
-## Pendências antes de mostrar/publicar
-
-- [ ] 3 trechos **reais** de avaliações do Google (seção Avaliações está com `[INSERIR]`)
-- [ ] Área atendida (FAQ "Quais bairros", está com `[CONFIRMAR]`)
-- [ ] Confirmar se fazem **todos** os serviços listados (conserto/carga de gás, desinstalação, empresas)
-- [ ] Confirmar frases de processo: teste antes de ir embora, diagnóstico antes de trocar peça, "sem perder gás"
-- [ ] Endereço completo (hoje só "Cascavel Velho") e mapa, se quiserem
-- [ ] Fotos reais de serviços da Climatizar no lugar das do Unsplash; logo, se existir
-- [ ] Domínio: trocar `SEU-DOMINIO.com.br` no `canonical` e usar URL absoluta no `og:image`
-- [ ] Fontes e ícones vêm de CDN (Google Fonts e unpkg); para produção, hospedar localmente
-- [ ] Texto de privacidade (LGPD) revisado se o lembrete for automatizado
+- Trechos reais das avaliações do Google (hoje a seção mostra só a nota e o link).
+- Fotos reais de serviços feitos (as dos cartões são do Unsplash, licença livre).
+- Logo em arquivo original (a atual foi recortada do Instagram).

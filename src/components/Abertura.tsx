@@ -59,7 +59,7 @@ export function Abertura() {
   return (
     <section id="topo" className="relative overflow-x-clip pt-[72px]">
       {/* o aparelho fica atrás do conteúdo */}
-      <div className="pointer-events-none absolute right-[4%] top-[96px] w-[92%] max-w-[860px] lg:right-[-1%] lg:top-[18%] lg:w-[60%]" aria-hidden="true">
+      <div className="pointer-events-none absolute right-[4%] top-[96px] w-[92%] max-w-[840px] lg:right-[3%] lg:top-[18%] lg:w-[56%]" aria-hidden="true">
         <svg viewBox="-4 -4 288 124" className="h-auto w-full overflow-visible">
           <Split desenho={desenho} aberto={aberto} visor={visor} temperatura={`${temp}°`} marcarSaida />
         </svg>

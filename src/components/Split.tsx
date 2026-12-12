@@ -59,8 +59,8 @@ export function Split({
     <g transform={`translate(${x} ${y})`}>
       <motion.rect x={2} y={2} width={276} height={86} rx={16} {...linha} fill={BRANCO} style={corpo} />
       <motion.path d="M2 62 H278 V72 a16 16 0 0 1 -16 16 H18 a16 16 0 0 1 -16 -16 Z" {...linha} fill={AZUL_CLARO} style={faixa} />
-      <motion.path d="M20 20 H160" {...linha} stroke={AZUL_MEDIO} strokeOpacity={0.45} style={detalhe} />
-      <motion.path d="M22 42 q9 -8 18 0 t18 0" {...linha} stroke={AZUL_MEDIO} style={detalhe} />
+      <motion.path d="M118 20 H176" {...linha} stroke={AZUL_MEDIO} strokeOpacity={0.45} style={detalhe} />
+      <motion.path d="M118 42 q9 -8 18 0 t18 0" {...linha} stroke={AZUL_MEDIO} style={detalhe} />
 
       <motion.rect x={196} y={28} width={62} height={24} rx={7} {...linha} fill={BRANCO} style={detalhe} />
       <motion.rect x={196} y={28} width={62} height={24} rx={7} fill={AZUL} style={{ opacity: visor }} />

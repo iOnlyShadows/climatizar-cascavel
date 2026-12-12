@@ -74,7 +74,7 @@ const enviarCRM = async (lead: Lead) => {
 };
 
 const campo =
-  "w-full min-h-[52px] rounded-xl border-[1.5px] border-texto/15 bg-marinho px-4 py-3 text-base text-texto placeholder:text-[#8fa9c2] transition-[border-color,box-shadow] focus:border-ciano focus:shadow-[0_0_0_3px_rgba(145,212,245,0.25)] focus:outline-none aria-[invalid=true]:border-[#ffb4a9]";
+  "w-full min-h-[52px] rounded-xl border-[1.5px] border-texto/15 bg-marinho px-4 py-3 text-base text-texto placeholder:text-[#8496a8] transition-[border-color,box-shadow] focus:border-ciano focus:shadow-[0_0_0_3px_rgba(31,120,207,0.18)] focus:outline-none aria-[invalid=true]:border-[#c0362c]";
 const rotulo = "text-[0.92rem] font-semibold";
 
 export function Orcamento() {
@@ -142,7 +142,7 @@ export function Orcamento() {
   };
 
   return (
-    <section id="orcamento" className="relative overflow-hidden bg-marinho py-28 md:py-40">
+    <section id="orcamento" className="relative overflow-hidden py-28 md:py-40">
       <div className="relative mx-auto grid max-w-[1320px] gap-14 px-5 md:px-8 lg:grid-cols-[0.85fr_1.15fr] lg:gap-20">
         <div>
           <Titulo>
@@ -181,7 +181,7 @@ export function Orcamento() {
             <div className="grid gap-2">
               <label htmlFor="nome" className={rotulo}>Seu nome</label>
               <input id="nome" name="nome" autoComplete="name" required className={campo} aria-invalid={!!erros.nome} aria-describedby="erro-nome" onInput={revalidar} />
-              {erros.nome && <small id="erro-nome" className="text-sm text-[#ffb4a9]">{erros.nome}</small>}
+              {erros.nome && <small id="erro-nome" className="text-sm text-[#c0362c]">{erros.nome}</small>}
             </div>
             <div className="grid gap-2">
               <label htmlFor="whatsapp" className={rotulo}>WhatsApp</label>
@@ -202,7 +202,7 @@ export function Orcamento() {
                 aria-invalid={!!erros.whatsapp}
                 aria-describedby="erro-whatsapp"
               />
-              {erros.whatsapp && <small id="erro-whatsapp" className="text-sm text-[#ffb4a9]">{erros.whatsapp}</small>}
+              {erros.whatsapp && <small id="erro-whatsapp" className="text-sm text-[#c0362c]">{erros.whatsapp}</small>}
             </div>
             <div className="grid gap-2">
               <label htmlFor="servico" className={rotulo}>Serviço</label>
@@ -215,7 +215,7 @@ export function Orcamento() {
                 <option>Desinstalação ou troca de lugar</option>
                 <option>Ainda não sei</option>
               </select>
-              {erros.servico && <small id="erro-servico" className="text-sm text-[#ffb4a9]">{erros.servico}</small>}
+              {erros.servico && <small id="erro-servico" className="text-sm text-[#c0362c]">{erros.servico}</small>}
             </div>
             <div className="grid gap-5 sm:grid-cols-2">
               <div className="grid gap-2">
@@ -263,7 +263,7 @@ export function Orcamento() {
             <button
               type="submit"
               disabled={enviando}
-              className="inline-flex h-14 w-full items-center justify-center gap-2.5 rounded-full bg-ciano font-semibold text-fundo transition-[background-color,transform] duration-300 hover:bg-ciano-forte active:scale-[0.98] disabled:cursor-progress disabled:opacity-60"
+              className="inline-flex h-14 w-full items-center justify-center gap-2.5 rounded-full bg-texto font-semibold text-fundo transition-[background-color,transform] duration-300 hover:bg-[#1c3550] active:scale-[0.98] disabled:cursor-progress disabled:opacity-60"
             >
               <WhatsappLogo size={22} weight="bold" aria-hidden />
               Enviar pelo WhatsApp

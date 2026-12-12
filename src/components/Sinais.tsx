@@ -14,7 +14,7 @@ const sinais: { Icone: Icon; titulo: string; texto: string }[] = [
 export function Sinais() {
   const reduzir = useReducedMotion();
   return (
-    <section className="relative overflow-hidden bg-fundo py-28 md:py-36">
+    <section className="relative overflow-hidden py-28 md:py-36">
       <div className="relative mx-auto max-w-[1320px] px-5 md:px-8">
         <Titulo>Seu ar está pedindo limpeza quando…</Titulo>
         <ul className="mt-16 grid gap-x-10 gap-y-14 sm:grid-cols-2 lg:grid-cols-4">

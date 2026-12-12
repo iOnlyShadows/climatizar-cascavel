@@ -6,11 +6,11 @@ import { asset, whatsLink, WHATSAPP_VISIVEL } from "@/lib/config";
 
 export function Rodape() {
   return (
-    <footer className="border-t border-ciano/10 bg-marinho pb-28 pt-14 text-[0.92rem] text-texto-2 md:pb-14">
+    <footer className="border-t border-texto/10 bg-fundo pb-28 pt-14 text-[0.92rem] text-texto-2 md:pb-14">
       <div className="mx-auto grid max-w-[1320px] gap-8 px-5 md:grid-cols-[2fr_1fr_1fr] md:px-8">
         <div>
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src={asset("/img/logo-climatizar.png")} alt="Climatizar Cascavel" width={450} height={138} loading="lazy" className="mb-4 h-auto w-[170px]" />
+          <img src={asset("/img/logo-climatizar-escura.png")} alt="Climatizar Cascavel" width={450} height={138} loading="lazy" className="mb-4 h-auto w-[170px]" />
           <p>Mais que climatização, bem-estar para o seu ambiente.</p>
         </div>
         <div>
@@ -35,7 +35,7 @@ export function WhatsFlutuante() {
       rel="noopener"
       aria-label="Conversar no WhatsApp"
       style={{ opacity: opacidade, scale: escala }}
-      className="fixed bottom-5 right-5 z-40 flex size-[60px] items-center justify-center rounded-full bg-ciano text-fundo shadow-[0_14px_34px_-10px_rgba(0,10,30,0.9)] transition-transform hover:-translate-y-0.5 active:scale-95"
+      className="fixed bottom-5 right-5 z-40 flex size-[60px] items-center justify-center rounded-full bg-texto text-fundo shadow-[0_14px_34px_-14px_rgba(16,42,72,0.55)] transition-transform hover:-translate-y-0.5 active:scale-95"
     >
       <WhatsappLogo size={30} weight="bold" aria-hidden />
     </motion.a>

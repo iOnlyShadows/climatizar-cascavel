@@ -15,7 +15,7 @@ function Cartao({ className = "", foto, alt, Icone, titulo, children, atraso = 0
   atraso?: number;
   tom?: "padrao" | "royal" | "sup";
 }) {
-  const fundo = tom === "royal" ? "bg-sup" : tom === "sup" ? "bg-fundo-2" : "bg-fundo";
+  const fundo = tom === "royal" ? "bg-sup" : tom === "sup" ? "bg-fundo" : "bg-fundo";
   return (
     <Revela atraso={atraso} className={className}>
       <article
@@ -25,8 +25,8 @@ function Cartao({ className = "", foto, alt, Icone, titulo, children, atraso = 0
           <div className="relative min-h-[200px] flex-1 overflow-hidden">
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img src={asset(foto)} alt={alt} loading="lazy" className="absolute inset-0 h-full w-full object-cover grayscale-[35%] transition-transform duration-[1.2s] ease-out group-hover:scale-[1.06]" />
-            <div className="absolute inset-0 bg-[linear-gradient(180deg,rgba(6,36,71,0.1),rgba(6,36,71,0.85))]" />
-            <div className="absolute inset-x-0 bottom-0 h-1/2 bg-[linear-gradient(0deg,#062447,transparent)]" />
+            <div className="absolute inset-0 bg-[linear-gradient(180deg,rgba(255,255,255,0)_45%,rgba(255,255,255,0.85))]" />
+            <div className="absolute inset-x-0 bottom-0 h-1/2 bg-[linear-gradient(0deg,#ffffff,transparent)]" />
           </div>
         )}
         <div className={`relative p-7 ${foto ? "" : "mt-auto"}`}>

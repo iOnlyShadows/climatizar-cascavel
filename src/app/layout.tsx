@@ -24,7 +24,7 @@ export const metadata: Metadata = {
   },
 };
 
-export const viewport: Viewport = { themeColor: "#031327" };
+export const viewport: Viewport = { themeColor: "#f4f7fa" };
 
 const schema = {
   "@context": "https://schema.org",

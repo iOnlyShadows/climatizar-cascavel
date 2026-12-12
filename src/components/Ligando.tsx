@@ -2,7 +2,7 @@
 
 import { motion, motionValue, useReducedMotion, useScroll, useTransform, type MotionValue } from "motion/react";
 import { useRef } from "react";
-import { DESTAQUE, linha, Split, useTraco } from "./Split";
+import { AZUL, AZUL_CLARO, AZUL_MEDIO, BRANCO, CALOR, linha, Split, useForma, useTraco } from "./Split";
 
 // quem pede menos movimento vê a cena pronta
 const pronta = motionValue(1);
@@ -53,7 +53,7 @@ export function Ligando() {
   const aberto = useTransform(p, [0.76, 0.82], [0, 1]);
   const tempN = useTransform(p, [0.18, 0.9], [32, 23]);
   const temperatura = useTransform(tempN, (v) => `${Math.round(v)}°`);
-  const corTemp = useTransform(tempN, [32, 23], ["#ff9a52", DESTAQUE]);
+  const corTemp = useTransform(tempN, [32, 27.5, 23], [CALOR, "#6b7c8f", AZUL]);
 
   // 1. calor subindo no quarto
   const calor = useTrecho(p, 0.02, 0.16);
@@ -63,7 +63,7 @@ export function Ligando() {
   // 2. parede, tubulação e condensadora
   const parede = useTrecho(p, 0.22, 0.32);
   const tubo = useTrecho(p, 0.26, 0.4);
-  const caixa = useTrecho(p, 0.32, 0.46);
+  const caixa = useForma(useTransform(p, [0.32, 0.46], [0, 1]));
   const grade = useTrecho(p, 0.38, 0.48);
   const giro = useTransform(p, [0.42, 1], [0, 1440]);
 
@@ -78,8 +78,9 @@ export function Ligando() {
   const fluxo = useTransform(p, [0.88, 0.95], [0, 0.85]);
 
   return (
-    <section ref={ref} aria-label="Como a Climatizar deixa o ar do jeito certo" className="relative h-[380vh] bg-marinho">
-      <div className="sticky top-0 flex h-[100dvh] items-center overflow-hidden pt-[72px]">
+    <section ref={ref} aria-label="Como a Climatizar deixa o ar do jeito certo" className="relative h-[380vh]">
+      {/* fundo liso: o vento da página passa por trás da cena */}
+      <div className="sticky top-0 flex h-[100dvh] items-center overflow-hidden bg-marinho pt-[72px]">
         <div className="mx-auto grid w-full max-w-[1320px] items-center gap-6 px-5 md:px-8 lg:grid-cols-[0.8fr_1.2fr] lg:gap-16">
           <div className="order-2 lg:order-1">
             <span className="block text-sm font-medium text-texto-2">No quarto agora</span>
@@ -97,40 +98,41 @@ export function Ligando() {
             {/* calor */}
             <motion.g style={{ opacity: calorSome, y: calorSobe }}>
               {ondasCalor.map((d) => (
-                <motion.path key={d} d={d} {...linha} stroke="#ff9a52" style={calor} />
+                <motion.path key={d} d={d} {...linha} stroke={CALOR} style={calor} />
               ))}
             </motion.g>
 
             {/* parede externa e chão */}
-            <motion.path d="M 400 20 V 410" {...linha} strokeOpacity={0.3} style={parede} />
-            <motion.path d="M 20 410 H 620" {...linha} strokeOpacity={0.3} style={parede} />
+            <motion.path d="M 400 20 V 410" {...linha} stroke="#c8d5e2" style={parede} />
+            <motion.path d="M 20 410 H 620" {...linha} stroke="#c8d5e2" style={parede} />
 
             {/* tubulação atravessando a parede */}
-            <motion.path d="M 370 140 H 476 Q 490 140 490 154 V 262" {...linha} style={tubo} />
+            <motion.path d="M 370 140 H 476 Q 490 140 490 154 V 262" {...linha} strokeWidth={4} style={tubo} />
 
             {/* condensadora */}
-            <motion.rect x={420} y={262} width={170} height={128} rx={14} {...linha} style={caixa} />
-            <motion.circle cx={486} cy={326} r={42} {...linha} style={caixa} />
+            <motion.rect x={420} y={262} width={170} height={128} rx={14} {...linha} fill={BRANCO} style={caixa} />
+            <motion.circle cx={486} cy={326} r={42} {...linha} fill={AZUL_CLARO} style={caixa} />
             {[548, 560, 572].map((x) => (
-              <motion.path key={x} d={`M ${x} 286 V 366`} {...linha} strokeOpacity={0.5} style={grade} />
+              <motion.path key={x} d={`M ${x} 286 V 366`} {...linha} stroke={AZUL_MEDIO} style={grade} />
             ))}
             <motion.g style={{ rotate: giro, opacity: caixa.opacity }}>
               <circle cx={486} cy={326} r={42} fill="none" stroke="none" />
               {[0, 120, 240].map((a) => (
                 <path key={a} d="M 486 326 q 22 -6 30 -30" {...linha} transform={`rotate(${a} 486 326)`} />
               ))}
+              <circle cx={486} cy={326} r={6} fill={AZUL} />
             </motion.g>
 
             {/* filtro saindo para limpeza */}
             <motion.g style={{ opacity: filtroVe, y: filtroSobe }}>
-              <rect x={130} y={92} width={180} height={30} rx={6} {...linha} />
+              <rect x={130} y={92} width={180} height={30} rx={6} {...linha} fill={BRANCO} />
               {Array.from({ length: 8 }).map((_, i) => (
-                <path key={i} d={`M ${152 + i * 20} 96 V 118`} {...linha} strokeOpacity={0.45} />
+                <path key={i} d={`M ${152 + i * 20} 96 V 118`} {...linha} stroke={AZUL_MEDIO} />
               ))}
             </motion.g>
             <motion.g style={{ opacity: poeiraSome, y: poeiraCai }}>
               {poeira.map((x, i) => (
-                <circle key={x} cx={x} cy={56 + (i % 2) * 8} r={2} fill="#b3c9df" />
+                <circle key={x} cx={x} cy={56 + (i % 2) * 8} r={2} fill="#9aa9b8" />
               ))}
             </motion.g>
 
@@ -140,8 +142,8 @@ export function Ligando() {
             {/* ar no quarto */}
             {correntes.map((d, i) => (
               <g key={d}>
-                <motion.path d={d} {...linha} strokeOpacity={0.22} style={ar} />
-                <motion.path d={d} {...linha} strokeDasharray="34 166" className="sopro" style={{ opacity: fluxo, animationDuration: "4.5s", animationDelay: `${-i * 0.9}s` }} />
+                <motion.path d={d} {...linha} stroke="#c9e2f7" style={ar} />
+                <motion.path d={d} {...linha} stroke={AZUL_MEDIO} strokeWidth={3} strokeDasharray="34 166" className="sopro" style={{ opacity: fluxo, animationDuration: "4.5s", animationDelay: `${-i * 0.9}s` }} />
               </g>
             ))}
           </svg>

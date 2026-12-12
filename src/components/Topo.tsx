@@ -10,11 +10,11 @@ const links = [
   { href: "#duvidas", rotulo: "Dúvidas" },
 ];
 
-// Transparente sobre o vídeo; ganha fundo depois que a pessoa rola.
+// Transparente no topo; ganha fundo depois que a pessoa rola.
 export function Topo() {
   const { scrollY } = useScroll();
-  const fundo = useTransform(scrollY, [0, 240], ["rgba(3,19,39,0)", "rgba(3,19,39,0.82)"]);
-  const borda = useTransform(scrollY, [0, 240], ["rgba(145,212,245,0)", "rgba(145,212,245,0.14)"]);
+  const fundo = useTransform(scrollY, [0, 240], ["rgba(244,247,250,0)", "rgba(244,247,250,0.86)"]);
+  const borda = useTransform(scrollY, [0, 240], ["rgba(15,34,53,0)", "rgba(15,34,53,0.08)"]);
 
   return (
     <motion.header
@@ -24,7 +24,7 @@ export function Topo() {
       <div className="mx-auto flex h-[72px] max-w-[1320px] items-center justify-between gap-6 px-5 md:px-8">
         <a href="#topo" aria-label="Climatizar Cascavel, voltar ao início" className="shrink-0">
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src={asset("/img/logo-climatizar.png")} alt="Climatizar Cascavel" width={450} height={138} className="h-auto w-[140px] md:w-[158px]" />
+          <img src={asset("/img/logo-climatizar-escura.png")} alt="Climatizar Cascavel" width={450} height={138} className="h-auto w-[140px] md:w-[158px]" />
         </a>
         <nav aria-label="Seções" className="hidden gap-8 lg:flex">
           {links.map((l) => (
@@ -35,7 +35,7 @@ export function Topo() {
         </nav>
         <a
           href="#orcamento"
-          className="inline-flex h-11 items-center rounded-full bg-ciano px-5 text-[0.92rem] font-semibold text-fundo transition-[background-color,transform] duration-300 hover:bg-ciano-forte active:scale-[0.97]"
+          className="inline-flex h-11 items-center rounded-full bg-texto px-5 text-[0.92rem] font-semibold text-fundo transition-[background-color,transform] duration-300 hover:bg-[#1c3550] active:scale-[0.97]"
         >
           Pedir orçamento
         </a>

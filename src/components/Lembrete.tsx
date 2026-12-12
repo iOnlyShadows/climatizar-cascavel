@@ -13,7 +13,7 @@ const pontos = [
 
 function Ponto({ p, limite, quando, texto }: { p: MotionValue<number>; limite: number; quando: string; texto: string }) {
   const aceso = useTransform(p, [limite - 0.06, limite], [0, 1]);
-  const cor = useTransform(aceso, [0, 1], ["rgba(145,212,245,0.25)", "rgba(145,212,245,1)"]);
+  const cor = useTransform(aceso, [0, 1], ["rgba(31,120,207,0.25)", "rgba(31,120,207,1)"]);
   const opacidade = useTransform(aceso, [0, 1], [0.45, 1]);
   return (
     <li className="relative pl-14">

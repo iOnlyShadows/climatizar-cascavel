@@ -2,15 +2,18 @@
 
 import { motion, useTransform, type MotionValue } from "motion/react";
 
-// Desenho do split em traço único, no estilo de logo de linha.
-// Sem preenchimento e sem brilho: só o contorno, que se desenha conforme `desenho` vai de 0 a 1.
-// Ocupa 280 x 116 a partir de (x, y).
-export const TRACO = "#dce8f3";
-export const DESTAQUE = "#91d4f5";
+// Desenho do split no jeito de ícone: contorno grosso e arredondado, preenchimento chapado em dois tons.
+// O azul é reservado para os objetos de ar; a interface em volta fica neutra.
+// Ocupa 280 x 108 a partir de (x, y).
+export const AZUL = "#1d5fa6";
+export const AZUL_MEDIO = "#4ea3e8";
+export const AZUL_CLARO = "#e3f0fc";
+export const BRANCO = "#ffffff";
+export const CALOR = "#f08a3c";
 export const linha = {
   fill: "none",
-  stroke: TRACO,
-  strokeWidth: 1.6,
+  stroke: AZUL,
+  strokeWidth: 2.6,
   strokeLinecap: "round" as const,
   strokeLinejoin: "round" as const,
 };
@@ -21,6 +24,13 @@ export function useTraco(p: MotionValue<number>) {
   return { pathLength: p, opacity };
 }
 
+// contorno se desenha e o preenchimento entra no fim
+export function useForma(p: MotionValue<number>) {
+  const traco = useTraco(p);
+  const fillOpacity = useTransform(p, [0.55, 1], [0, 1]);
+  return { ...traco, fillOpacity };
+}
+
 export function Split({
   desenho,
   aberto,
@@ -28,6 +38,7 @@ export function Split({
   temperatura,
   x = 0,
   y = 0,
+  marcarSaida = false,
 }: {
   desenho: MotionValue<number>;
   aberto: MotionValue<number>;
@@ -35,31 +46,34 @@ export function Split({
   temperatura: MotionValue<string> | string;
   x?: number;
   y?: number;
+  marcarSaida?: boolean;
 }) {
-  const corpo = useTraco(useTransform(desenho, [0, 0.7], [0, 1]));
-  const detalhe = useTraco(useTransform(desenho, [0.45, 1], [0, 1]));
-  const aletaP = useTraco(useTransform(desenho, [0.6, 1], [0, 1]));
-  const aleta = useTransform(aberto, (v) => `M34 ${96 + 7 * v} Q140 ${100 + 18 * v} 246 ${96 + 7 * v}`);
+  const corpo = useForma(useTransform(desenho, [0, 0.7], [0, 1]));
+  const faixa = useForma(useTransform(desenho, [0.3, 0.85], [0, 1]));
+  const detalhe = useTraco(useTransform(desenho, [0.5, 1], [0, 1]));
+  const aleta = useForma(useTransform(desenho, [0.6, 1], [0, 1]));
+  const aletaDesce = useTransform(aberto, [0, 1], [0, 7]);
+  const aletaInclina = useTransform(aberto, [0, 1], [1, 1.35]);
 
   return (
     <g transform={`translate(${x} ${y})`}>
-      <motion.path d="M16 4 H264 a12 12 0 0 1 12 12 V70 a16 16 0 0 1 -16 16 H20 a16 16 0 0 1 -16 -16 V16 a12 12 0 0 1 12 -12 Z" {...linha} style={corpo} />
-      <motion.path d="M4 24 H276" {...linha} strokeOpacity={0.35} style={detalhe} />
-      <motion.path d="M24 54 q9 -7 18 0 t18 0" {...linha} style={detalhe} />
-      <motion.rect x={198} y={40} width={58} height={24} rx={7} {...linha} strokeOpacity={0.55} style={detalhe} />
-      <motion.circle cx={187} cy={52} r={2.2} fill={DESTAQUE} style={{ opacity: visor }} />
-      <motion.text
-        x={227}
-        y={57}
-        textAnchor="middle"
-        fontSize={13}
-        fontWeight={600}
-        fill={DESTAQUE}
-        style={{ opacity: visor, fontFamily: "var(--font-poppins)" }}
-      >
+      <motion.rect x={2} y={2} width={276} height={86} rx={16} {...linha} fill={BRANCO} style={corpo} />
+      <motion.path d="M2 62 H278 V72 a16 16 0 0 1 -16 16 H18 a16 16 0 0 1 -16 -16 Z" {...linha} fill={AZUL_CLARO} style={faixa} />
+      <motion.path d="M20 20 H160" {...linha} stroke={AZUL_MEDIO} strokeOpacity={0.45} style={detalhe} />
+      <motion.path d="M22 42 q9 -8 18 0 t18 0" {...linha} stroke={AZUL_MEDIO} style={detalhe} />
+
+      <motion.rect x={196} y={28} width={62} height={24} rx={7} {...linha} fill={BRANCO} style={detalhe} />
+      <motion.rect x={196} y={28} width={62} height={24} rx={7} fill={AZUL} style={{ opacity: visor }} />
+      <motion.text x={227} y={45} textAnchor="middle" fontSize={13} fontWeight={600} fill={BRANCO} style={{ opacity: visor, fontFamily: "var(--font-poppins)" }}>
         {temperatura}
       </motion.text>
-      <motion.path d={aleta} {...linha} style={aletaP} />
+      <motion.circle cx={183} cy={40} r={3.6} fill={AZUL_MEDIO} style={{ opacity: visor }} />
+
+      <motion.g style={{ y: aletaDesce, scaleY: aletaInclina, originY: 0 }}>
+        <motion.rect x={34} y={91} width={212} height={10} rx={5} {...linha} fill={AZUL_MEDIO} style={aleta} />
+      </motion.g>
+      {/* ponto de onde o vento sai para percorrer a página */}
+      {marcarSaida && <rect data-saida-ar x={50} y={104} width={180} height={1} fill="none" />}
     </g>
   );
 }

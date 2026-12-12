@@ -1,6 +1,5 @@
 import { Abertura } from "@/components/Abertura";
 import { Duvidas } from "@/components/Duvidas";
-import { FioDeAr } from "@/components/FioDeAr";
 import { Ligando } from "@/components/Ligando";
 import { Lembrete } from "@/components/Lembrete";
 import { Nota } from "@/components/Nota";
@@ -10,6 +9,7 @@ import { Rodape, WhatsFlutuante } from "@/components/Rodape";
 import { Servicos } from "@/components/Servicos";
 import { Sinais } from "@/components/Sinais";
 import { Topo } from "@/components/Topo";
+import { VentoDaPagina } from "@/components/Vento";
 
 export default function Home() {
   return (
@@ -17,16 +17,16 @@ export default function Home() {
       <RolagemSuave />
       <Topo />
       <main>
-        <Abertura />
-        <Ligando />
-        <FioDeAr>
+        <VentoDaPagina>
+          <Abertura />
+          <Ligando />
           <Servicos />
           <Sinais />
           <Lembrete />
           <Nota />
           <Duvidas />
           <Orcamento />
-        </FioDeAr>
+        </VentoDaPagina>
       </main>
       <Rodape />
       <WhatsFlutuante />

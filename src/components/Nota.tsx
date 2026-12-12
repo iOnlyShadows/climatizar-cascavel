@@ -32,7 +32,7 @@ export function Nota() {
         <motion.span className="text-[clamp(7rem,18vw,15rem)] font-bold leading-[0.85] tracking-[-0.06em] text-ciano tabular-nums">{notaTxt}</motion.span>
         <div>
           <div className="relative inline-flex" aria-label="5 de 5 estrelas">
-            <div className="flex gap-1 text-white/15">
+            <div className="flex gap-1 text-texto/10">
               {Array.from({ length: 5 }).map((_, i) => <Star key={i} size={34} weight="fill" />)}
             </div>
             <motion.div style={{ width: estrelas }} className="absolute inset-y-0 left-0 flex gap-1 overflow-hidden text-[#ffc93c]">

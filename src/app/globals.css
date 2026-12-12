@@ -1,19 +1,19 @@
 @import "tailwindcss";
 
-/* Identidade da Climatizar (Instagram): marinho para royal, ciano da logo como destaque.
-   Tema único azul, traço sem brilho (a única luz é o fio de ar da margem). Raio: 24px em blocos grandes, 16px em cartões, 12px em campos, pílula em botões. */
+/* Identidade da Climatizar em tema claro: interface neutra, azul reservado ao ar e a poucos destaques.
+   Tema único claro. A única luz é a bolinha na ponta do vento. Raio: 24px em blocos grandes, 16px em cartões, 12px em campos, pílula em botões. */
 @theme {
-  --color-marinho: #031327;
-  --color-fundo: #062447;
-  --color-fundo-2: #0a3060;
-  --color-sup: #0d3a70;
-  --color-sup-2: #11458a;
-  --color-ciano: #91d4f5;
-  --color-ciano-forte: #b8e5fa;
-  --color-royal: #1f86d8;
-  --color-texto: #f2f8fd;
-  --color-texto-2: #b3c9df;
-  --color-calor: #ff9a52;
+  --color-marinho: #f4f7fa;
+  --color-fundo: #ffffff;
+  --color-fundo-2: #edf2f7;
+  --color-sup: #e6eff8;
+  --color-sup-2: #dbe7f3;
+  --color-ciano: #1f78cf;
+  --color-ciano-forte: #1866b3;
+  --color-royal: #1f78cf;
+  --color-texto: #0f2235;
+  --color-texto-2: #55697e;
+  --color-calor: #f08a3c;
   --font-sans: var(--font-poppins), system-ui, sans-serif;
 }
 

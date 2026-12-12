@@ -106,8 +106,8 @@ p { margin: 0; }
 .hero h1 { font-size: clamp(2.1rem, 3.6vw, 2.95rem); font-weight: 700; max-width: 26ch; }
 .hero__sub { margin-top: 1.25rem; font-size: 1.1875rem; color: var(--texto-2); max-width: 44ch; }
 .hero__acoes { display: flex; flex-wrap: wrap; gap: .75rem; margin-top: 2rem; }
-.hero__foto { margin: 0; border-radius: var(--raio); overflow: hidden; box-shadow: var(--sombra); aspect-ratio: 4 / 5; max-height: 640px; }
-.hero__foto img { width: 100%; height: 100%; object-fit: cover; object-position: center 20%; }
+.hero__foto { position: relative; margin: 0; border-radius: var(--raio); overflow: hidden; box-shadow: var(--sombra); aspect-ratio: 4 / 5; max-height: 640px; }
+.hero__foto img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: center 20%; }
 @media (max-width: 767px) { .hero__foto { aspect-ratio: 4 / 3; } }
 @media (min-width: 960px) {
   .hero { padding: 56px 0 72px; }

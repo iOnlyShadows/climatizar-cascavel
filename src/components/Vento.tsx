@@ -2,24 +2,20 @@
 
 import {
   animate,
+  cubicBezier,
   motion,
+  useAnimationFrame,
   useMotionValue,
   useMotionValueEvent,
   useReducedMotion,
   useScroll,
   useSpring,
   useTransform,
+  useVelocity,
   type MotionValue,
 } from "motion/react";
-import { createContext, useCallback, useContext, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
+import { useCallback, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { AZUL_MEDIO } from "./Split";
-
-// Estado do aparelho da abertura. O controle de lá manda no vento da página inteira.
-type Estado = { ligado: boolean; setLigado: (v: boolean | ((a: boolean) => boolean)) => void; temp: number; setTemp: (v: number | ((a: number) => number)) => void };
-const Contexto = createContext<Estado | null>(null);
-export const useVento = () => useContext(Contexto)!;
-export const TEMP_MIN = 17;
-export const TEMP_MAX = 30;
 
 // Altura da tela onde fica a ponta do vento enquanto a pessoa rola
 const PONTA = 0.8;
@@ -94,6 +90,48 @@ function tracar(w: number, h: number, saida: { x0: number; x1: number; y: number
     }
     pts.push([w * 0.5 + lado * 46, h - 140]);
     return suavizar(pts);
+  });
+}
+
+type Ponto = [number, number];
+type Caixa = { x: number; y: number; w: number; h: number };
+
+// Três fios finos saem da aleta, descem por baixo dos botões, voltam pela direita e dão uma volta em espiral
+// em torno do botão de orçamento da abertura (sentido horário). Depois descem a página serpenteando de leve.
+// O trecho até o fim da volta é a "ida"; o resto, a "cauda".
+function tracarFios(w: number, h: number, saida: { x0: number; x1: number; y: number }, alvo: Caixa, vh: number) {
+  const cx = alvo.x + alvo.w / 2;
+  const cy = alvo.y + alvo.h / 2;
+  const celular = w < 768;
+  const f = (p: Ponto) => `${p[0].toFixed(1)} ${p[1].toFixed(1)}`;
+  return [0, 1, 2].map((k) => {
+    const giro = [60, 150, 240, 330, 360];
+    // a volta abre um pouco a cada quarto, como espiral
+    const raio = (i: number): [number, number] => [alvo.w / 2 + 12 + k * 8 + i * 4, alvo.h / 2 + 10 + k * 7 + i * 3];
+    const em = (graus: number, i: number): Ponto => {
+      const t = (graus * Math.PI) / 180;
+      const [rx, ry] = raio(i);
+      return [cx + rx * Math.cos(t), cy + ry * Math.sin(t)];
+    };
+    const inicio: Ponto = [saida.x0 + (saida.x1 - saida.x0) * (0.2 + 0.22 * k), saida.y + 2];
+    const entrada = em(giro[0], 0);
+    const c1: Ponto = celular ? [Math.min(w - 12, inicio[0] + 60 + k * 12), inicio[1] + vh * 0.3] : [inicio[0] - 30 + k * 20, inicio[1] + 230 + k * 18];
+    const c2: Ponto = celular ? [w - 14 - k * 8, entrada[1] + 70 + k * 10] : [entrada[0] + 260 + k * 30, entrada[1] + 120 + k * 14];
+    let ida = `M ${f(inicio)} C ${f(c1)}, ${f(c2)}, ${f(entrada)}`;
+    for (let i = 1; i < giro.length; i++) {
+      const [rx, ry] = raio(i);
+      ida += ` A ${rx.toFixed(1)} ${ry.toFixed(1)} 0 0 1 ${f(em(giro[i], i))}`;
+    }
+
+    const saidaFio = em(360, giro.length - 1);
+    const passo = vh * 0.55;
+    const cauda: Ponto[] = [saidaFio, [saidaFio[0] + 6, saidaFio[1] + 110]];
+    const amplitude = celular ? 0.36 : 0.26 - k * 0.04;
+    for (let y = saidaFio[1] + 110 + passo, i = 1; y < h - 160; y += passo, i++) {
+      cauda.push([w * (0.5 + amplitude * Math.sin(i * 0.85 + k * 2.1)), y]);
+    }
+    const resto = suavizar(cauda).replace(/^M [^C]+/, "");
+    return { ida, d: `${ida} ${resto}` };
   });
 }
 
@@ -175,18 +213,92 @@ function RajadaPath({ d, cab, fase, j, total, principal }: { d: string; cab: Mot
   );
 }
 
+const PUMP = [1.07, 1.045, 1.03];
+
+// a ida dos três fios: cada um leva IDA segundos e sai DEFASAGEM depois do anterior
+const IDA = 2.3;
+const DEFASAGEM = 0.3;
+const LARGADA = IDA + DEFASAGEM * 2;
+const curvaIda = cubicBezier(0.45, 0, 0.2, 1);
+
+function Fio({ ida, d, k, topo, fluxo, largada, alvo, reduzir }: { ida: string; d: string; k: number; topo: MotionValue<number>; fluxo: MotionValue<number>; largada: MotionValue<number>; alvo: React.RefObject<HTMLElement | null>; reduzir: boolean }) {
+  const refIda = useRef<SVGPathElement>(null);
+  const ref = useRef<SVGPathElement>(null);
+  const tabela = useRef<Tabela | null>(null);
+  const [total, setTotal] = useState(0);
+  const idaMV = useMotionValue(0);
+  const totalMV = useMotionValue(0);
+  const { scrollY } = useScroll();
+  const prog = useTransform(largada, [DEFASAGEM * k, DEFASAGEM * k + IDA], [0, 1], { ease: curvaIda });
+  const cru = useMotionValue(0);
+  const pulsou = useRef(false);
+
+  const atualizar = useCallback(() => {
+    if (tabela.current) cru.set(ate(tabela.current, scrollY.get() + window.innerHeight * (0.6 + k * 0.07) - topo.get()));
+  }, [cru, scrollY, topo, k]);
+
+  useEffect(() => {
+    if (!ref.current || !refIda.current) return;
+    tabela.current = medir(ref.current);
+    idaMV.set(refIda.current.getTotalLength());
+    totalMV.set(tabela.current.total);
+    setTotal(tabela.current.total);
+    atualizar();
+  }, [d, atualizar, idaMV, totalMV]);
+  useMotionValueEvent(scrollY, "change", atualizar);
+
+  // o botão pulsa de leve quando o fio passa em volta dele
+  useMotionValueEvent(prog, "change", (v) => {
+    if (pulsou.current || v < 0.8 || !alvo.current) return;
+    pulsou.current = true;
+    animate(alvo.current, { scale: [1, PUMP[k], 1] }, { duration: 0.6, ease: "easeOut" });
+  });
+
+  const suave = useSpring(cru, { stiffness: 38, damping: 18 });
+  const cab = useTransform(() => {
+    const p = prog.get();
+    const ida = idaMV.get();
+    const rolagem = reduzir ? cru.get() : suave.get();
+    return p < 1 ? ida * p : Math.max(ida, rolagem);
+  });
+  const revelado = useTransform(() => `${cab.get()} ${totalMV.get() + 10}`);
+  const cometa = useTransform(cab, (c) => -(c - 70));
+  const cometaVisivel = useTransform(prog, [0, 0.04, 0.9, 1], [0, 1, 1, 0]);
+  const mascara = `fio-mascara-${k}`;
+
+  return (
+    <g>
+      <path ref={refIda} d={ida} fill="none" stroke="none" />
+      <mask id={mascara} maskUnits="userSpaceOnUse" x={0} y={0} width="100%" height="100%">
+        <motion.path d={d} fill="none" stroke="#fff" strokeWidth={14} strokeLinecap="round" style={{ strokeDasharray: revelado }} />
+      </mask>
+      <motion.path ref={ref} d={d} fill="none" stroke="#cfe3f5" strokeWidth={1.4} strokeLinecap="round" style={{ strokeDasharray: revelado }} />
+      {!reduzir && (
+        <>
+          {/* rajadas finas correndo dentro do fio, mais rápidas quando a pessoa rola */}
+          <motion.path d={d} fill="none" stroke="#9ccbef" strokeWidth={1.5} strokeLinecap="round" strokeDasharray={`26 ${110 + k * 30} 8 ${150 - k * 20}`} mask={`url(#${mascara})`} style={{ strokeDashoffset: fluxo, opacity: 0.85 }} />
+          <motion.path d={d} fill="none" stroke="#86bdea" strokeWidth={1.9} strokeLinecap="round" strokeDasharray={`70 ${total + 200}`} style={{ strokeDashoffset: cometa, opacity: cometaVisivel }} />
+        </>
+      )}
+    </g>
+  );
+}
+
 export function VentoDaPagina({ children }: { children: ReactNode }) {
-  const [ligado, setLigado] = useState(true);
-  const [temp, setTemp] = useState(23);
   const reduzir = !!useReducedMotion();
   const caixa = useRef<HTMLDivElement>(null);
-  const [geo, setGeo] = useState<{ w: number; h: number; caminhos: string[] } | null>(null);
+  const alvo = useRef<HTMLElement | null>(null);
+  const [geo, setGeo] = useState<{ w: number; h: number; caminhos: string[]; fios: { ida: string; d: string }[] } | null>(null);
   const topo = useMotionValue(0);
-  const liberado = useMotionValue(0);
+  const liberado = useMotionValue(reduzir ? 1 : 0);
   const fase = useMotionValue(0);
-  const primeira = useRef(true);
+  const fluxo = useMotionValue(0);
+  // tempo da ida dos fios, em segundos: começa logo depois que a aleta abre, uma vez só
+  const largada = useMotionValue(reduzir ? LARGADA : 0);
+  const { scrollY } = useScroll();
+  const velocidade = useVelocity(scrollY);
 
-  // desenha as correntes de acordo com o tamanho real da página (refaz quando ela muda)
+  // desenha o vento de acordo com o tamanho real da página (refaz quando ela muda)
   useLayoutEffect(() => {
     const el = caixa.current;
     if (!el) return;
@@ -196,54 +308,62 @@ export function VentoDaPagina({ children }: { children: ReactNode }) {
       quadro = requestAnimationFrame(() => {
         const r = el.getBoundingClientRect();
         const s = el.querySelector("[data-saida-ar]")?.getBoundingClientRect();
-        if (!s) return;
+        alvo.current = el.querySelector<HTMLElement>("[data-alvo-ar]");
+        const b = alvo.current?.getBoundingClientRect();
+        if (!s || !b) return;
         topo.set(r.top + window.scrollY);
         const saida = { x0: s.left - r.left, x1: s.right - r.left, y: s.top - r.top };
-        setGeo({ w: r.width, h: r.height, caminhos: tracar(r.width, r.height, saida, window.innerHeight) });
+        // o botão entra subindo 22px: mede pela posição final
+        const emMovimento = parseFloat(getComputedStyle(alvo.current!.parentElement!).transform.split(",")[5] ?? "0") || 0;
+        const botao = { x: b.left - r.left, y: b.top - r.top - emMovimento, w: b.width, h: b.height };
+        const vh = window.innerHeight;
+        setGeo({ w: r.width, h: r.height, caminhos: tracar(r.width, r.height, saida, vh), fios: tracarFios(r.width, r.height, saida, botao, vh) });
       });
     };
     const ro = new ResizeObserver(refazer);
     ro.observe(el);
     refazer();
+    const depois = setTimeout(refazer, 1600);
     return () => {
       ro.disconnect();
       cancelAnimationFrame(quadro);
+      clearTimeout(depois);
     };
   }, [topo]);
 
-  // o vento só sai depois que a aleta abre; desligar recolhe tudo
-  useEffect(() => {
-    if (reduzir) {
-      liberado.set(ligado ? 1 : 0);
-      return;
-    }
-    const atraso = primeira.current ? 2.8 : ligado ? 0.5 : 0;
-    primeira.current = false;
-    const a = animate(liberado, ligado ? 1 : 0, { duration: ligado ? 1.6 : 0.9, delay: atraso, ease: [0.65, 0, 0.35, 1] });
-    return () => a.stop();
-  }, [ligado, reduzir, liberado]);
-
-  // rajadas mais rápidas quanto mais frio
+  // o vento só sai depois que a aleta abre
   useEffect(() => {
     if (reduzir) return;
-    const dur = 1.5 + ((temp - TEMP_MIN) / (TEMP_MAX - TEMP_MIN)) * 2.5;
-    const inicio = fase.get() % 1;
-    const a = animate(fase, [inicio, inicio + 1], { duration: dur, ease: "linear", repeat: Infinity });
-    return () => a.stop();
-  }, [temp, reduzir, fase]);
+    const a = animate(liberado, 1, { duration: 1.6, delay: 2.8, ease: [0.65, 0, 0.35, 1] });
+    const r = animate(fase, [0, 1], { duration: 2.6, ease: "linear", repeat: Infinity });
+    const l = animate(largada, LARGADA, { duration: LARGADA, delay: 2.9, ease: "linear" });
+    return () => {
+      a.stop();
+      r.stop();
+      l.stop();
+    };
+  }, [reduzir, liberado, fase, largada]);
+
+  // fluxo das rajadas dos fios: corre sempre devagar e acelera com a velocidade da rolagem
+  useAnimationFrame((_, dt) => {
+    if (reduzir) return;
+    const extra = Math.min(Math.abs(velocidade.get()), 4000) * 0.35;
+    fluxo.set(fluxo.get() - ((55 + extra) * Math.min(dt, 64)) / 1000);
+  });
 
   return (
-    <Contexto.Provider value={{ ligado, setLigado, temp, setTemp }}>
-      <div ref={caixa} className="relative">
-        {geo && (
-          <svg width={geo.w} height={geo.h} viewBox={`0 0 ${geo.w} ${geo.h}`} className="pointer-events-none absolute inset-0 z-0" aria-hidden="true">
-            {geo.caminhos.map((d, k) => (
-              <Corrente key={k} d={d} principal={geo.caminhos.length === 1 || k === 1} liberado={liberado} fase={fase} topo={topo} reduzir={reduzir} />
-            ))}
-          </svg>
-        )}
-        <div className="relative z-[1]">{children}</div>
-      </div>
-    </Contexto.Provider>
+    <div ref={caixa} className="relative">
+      {geo && (
+        <svg width={geo.w} height={geo.h} viewBox={`0 0 ${geo.w} ${geo.h}`} className="pointer-events-none absolute inset-0 z-0" aria-hidden="true">
+          {geo.fios.map((f, k) => (
+            <Fio key={`f${k}`} ida={f.ida} d={f.d} k={k} topo={topo} fluxo={fluxo} largada={largada} alvo={alvo} reduzir={reduzir} />
+          ))}
+          {geo.caminhos.map((d, k) => (
+            <Corrente key={k} d={d} principal={geo.caminhos.length === 1 || k === 1} liberado={liberado} fase={fase} topo={topo} reduzir={reduzir} />
+          ))}
+        </svg>
+      )}
+      <div className="relative z-[1]">{children}</div>
+    </div>
   );
 }

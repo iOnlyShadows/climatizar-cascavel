@@ -35,7 +35,7 @@ export function Topo() {
         </nav>
         <a
           href="#orcamento"
-          className="inline-flex h-11 items-center rounded-full bg-texto px-5 text-[0.92rem] font-semibold text-fundo transition-[background-color,transform] duration-300 hover:bg-[#1c3550] active:scale-[0.97]"
+          className="inline-flex h-11 items-center whitespace-nowrap rounded-full bg-texto px-4 text-[0.88rem] font-semibold sm:px-5 sm:text-[0.92rem] text-fundo transition-[background-color,transform] duration-300 hover:bg-[#1c3550] active:scale-[0.97]"
         >
           Pedir orçamento
         </a>

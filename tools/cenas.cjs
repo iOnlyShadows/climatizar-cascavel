@@ -16,16 +16,13 @@ const path = require("path");
 
   const pontos = await p.evaluate(() => {
     const vh = innerHeight;
-    const lig = document.querySelector("section[aria-label^='Como a Climatizar']");
-    const topoLig = lig.getBoundingClientRect().top + scrollY;
-    const curso = lig.offsetHeight - vh;
     const y = (sel) => document.querySelector(sel).getBoundingClientRect().top + scrollY - 72;
     return [
       ["01-abertura", 0],
-      ["02-ligando-0", topoLig + curso * 0.04],
-      ["03-ligando-30", topoLig + curso * 0.32],
-      ["04-ligando-60", topoLig + curso * 0.62],
-      ["05-ligando-95", topoLig + curso * 0.97],
+      ["02-caminho", y("#como")],
+      ["03-caminho-b", y("#como") + vh * 0.85],
+      ["04-caminho-c", y("#como") + vh * 1.7],
+      ["05-caminho-d", y("#como") + vh * 2.5],
       ["06-servicos", y("#servicos")],
       ["07-servicos-b", y("#servicos") + vh * 0.8],
       ["08-sinais", y("#lembrete") - vh * 0.9],

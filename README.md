@@ -22,7 +22,7 @@ Capturas por ponto de rolagem: `node tools/cenas.cjs http://localhost:5178/ capt
 ## Seções e movimento
 
 1. Abertura: o contorno do split se desenha atrás do texto, o visor acende, a aleta abre e o vento sai. Os três fios finos vão até o botão "Pedir orçamento" e dão a volta nele.
-2. Cena da instalação (fixa por 3,8 telas de rolagem): calor subindo no quarto, a parede e a tubulação se desenham até a condensadora (ventilador gira com a rolagem), o filtro sai para limpeza e volta, e o ar sai com a temperatura chegando a 23°.
+2. Do quarto abafado ao ar do jeito certo (`src/components/Caminho.tsx`): quatro blocos em ziguezague que rolam normalmente, sem prender a tela. Cada bloco se desenha quando aparece, a temperatura cai de 32° a 23° ao longo deles e o vento dá uma volta em torno de cada um. A corrente principal passa pelo vão entre os blocos.
 3. Fio de ar: corrente com ponto de luz na margem esquerda (telas largas), acompanhando a rolagem até o formulário.
 4. Serviços em mosaico, sinais de que precisa limpar, lembrete (linha do tempo percorrida pela rolagem), nota 5,0 / 188 com contagem, dúvidas, orçamento.
 

@@ -1,6 +1,6 @@
 import { Abertura } from "@/components/Abertura";
 import { Duvidas } from "@/components/Duvidas";
-import { Ligando } from "@/components/Ligando";
+import { Caminho } from "@/components/Caminho";
 import { Lembrete } from "@/components/Lembrete";
 import { Nota } from "@/components/Nota";
 import { Orcamento } from "@/components/Orcamento";
@@ -19,7 +19,7 @@ export default function Home() {
       <main>
         <VentoDaPagina>
           <Abertura />
-          <Ligando />
+          <Caminho />
           <Servicos />
           <Sinais />
           <Lembrete />

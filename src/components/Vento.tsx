@@ -23,17 +23,50 @@ const RAJADA = 64;
 
 type Tabela = { total: number; ys: Float32Array; ls: Float32Array };
 
+// Mede trecho por trecho: getPointAtLength num caminho longo percorre tudo desde o início a cada
+// chamada, e com mil amostras isso travava a página ao abrir. Num trecho curto cada chamada é barata.
+const NS = "http://www.w3.org/2000/svg";
 function medir(caminho: SVGPathElement): Tabela {
-  const total = caminho.getTotalLength();
-  const n = Math.max(2, Math.ceil(total / 12));
-  const ys = new Float32Array(n);
-  const ls = new Float32Array(n);
-  for (let i = 0; i < n; i++) {
-    const l = (i / (n - 1)) * total;
-    ls[i] = l;
-    ys[i] = Math.max(caminho.getPointAtLength(l).y, i ? ys[i - 1] : -Infinity);
+  const d = caminho.getAttribute("d") ?? "";
+  const comandos = d.match(/[MCA][^MCA]*/g) ?? [];
+  const temp = document.createElementNS(NS, "path");
+  caminho.parentNode?.appendChild(temp);
+  const ys: number[] = [];
+  const ls: number[] = [];
+  let x0 = 0;
+  let y0 = 0;
+  let base = 0;
+  for (const c of comandos) {
+    const nums = c.slice(1).trim().split(/[\s,]+/).map(Number);
+    const fx = nums[nums.length - 2];
+    const fy = nums[nums.length - 1];
+    if (c[0] === "M") {
+      x0 = fx;
+      y0 = fy;
+      if (!ys.length) {
+        ys.push(fy);
+        ls.push(0);
+      }
+      continue;
+    }
+    temp.setAttribute("d", `M ${x0} ${y0} ${c}`);
+    const tam = temp.getTotalLength();
+    const n = Math.max(1, Math.ceil(tam / 12));
+    for (let i = 1; i <= n; i++) {
+      const l = (i / n) * tam;
+      ys.push(Math.max(temp.getPointAtLength(l).y, ys[ys.length - 1] ?? -Infinity));
+      ls.push(base + l);
+    }
+    base += tam;
+    x0 = fx;
+    y0 = fy;
   }
-  return { total, ys, ls };
+  temp.remove();
+  if (ys.length < 2) {
+    ys.push(ys[0] ?? 0);
+    ls.push(0);
+  }
+  return { total: base, ys: Float32Array.from(ys), ls: Float32Array.from(ls) };
 }
 
 // comprimento do caminho até a altura y (o vento só desce)
@@ -69,7 +102,11 @@ function suavizar(p: [number, number][]) {
 
 // três correntes saem da aleta, descem a abertura e cruzam a página de um lado ao outro até o orçamento
 // no celular, uma corrente só, serpenteando pela margem para não cruzar o texto
-function tracar(w: number, h: number, saida: { x0: number; x1: number; y: number }, vh: number) {
+type Parada = Caixa & { esquerda: boolean };
+
+// No computador, a corrente do meio atravessa a seção 2 pelo vão entre os blocos em ziguezague,
+// passando pelo canto de cada bloco onde começa a volta de vento dele.
+function tracar(w: number, h: number, saida: { x0: number; x1: number; y: number }, vh: number, paradas: Parada[]) {
   const passo = Math.max(620, vh * 1.05);
   if (w < 768) {
     const pts: [number, number][] = [[(saida.x0 + saida.x1) / 2, saida.y], [w * 0.06, saida.y + vh * 0.35]];
@@ -80,13 +117,25 @@ function tracar(w: number, h: number, saida: { x0: number; x1: number; y: number
     const lado = k - 1;
     const x = saida.x0 + (saida.x1 - saida.x0) * (0.2 + 0.3 * k);
     const pts: [number, number][] = [[x, saida.y], [x + lado * w * 0.05, saida.y + vh * 0.3]];
+    const principal = k === 1 && paradas.length > 0;
+    const de = principal ? paradas[0].y - passo * 0.6 : Infinity;
+    const ate = principal ? paradas[paradas.length - 1].y + paradas[paradas.length - 1].h + passo * 0.4 : -Infinity;
     let y = saida.y + vh * 0.3;
     let i = 0;
     while (y + passo < h - 300) {
       y += passo;
       i++;
+      if (y > de && y < ate) continue;
       const base = i % 2 ? 0.07 : 0.92;
       pts.push([w * base + lado * Math.min(42, w * 0.06) + Math.sin(i * 1.7 + k) * w * 0.025, y]);
+    }
+    if (principal) {
+      for (const pr of paradas) {
+        // vão entre as colunas, puxando de leve para o lado do bloco
+        const vao = pr.esquerda ? pr.x + pr.w + 46 : pr.x - 46;
+        pts.push([vao, pr.y - 18], [vao + (pr.esquerda ? 14 : -14), pr.y + pr.h * 0.55]);
+      }
+      pts.sort((a, b) => a[1] - b[1]);
     }
     pts.push([w * 0.5 + lado * 46, h - 140]);
     return suavizar(pts);
@@ -278,6 +327,7 @@ export function VentoDaPagina({ children }: { children: ReactNode }) {
   const reduzir = !!useReducedMotion();
   const caixa = useRef<HTMLDivElement>(null);
   const alvo = useRef<HTMLElement | null>(null);
+  const ultima = useRef("");
   const [geo, setGeo] = useState<{ w: number; h: number; caminhos: string[]; fios: { ida: string; d: string }[] } | null>(null);
   const topo = useMotionValue(0);
   const liberado = useMotionValue(reduzir ? 1 : 0);
@@ -307,7 +357,17 @@ export function VentoDaPagina({ children }: { children: ReactNode }) {
         const emMovimento = parseFloat(getComputedStyle(alvo.current!.parentElement!).transform.split(",")[5] ?? "0") || 0;
         const botao = { x: b.left - r.left, y: b.top - r.top - emMovimento, w: b.width, h: b.height };
         const vh = window.innerHeight;
-        setGeo({ w: r.width, h: r.height, caminhos: tracar(r.width, r.height, saida, vh), fios: tracarFios(r.width, r.height, saida, botao, vh) });
+        const paradas: Parada[] = [...el.querySelectorAll<HTMLElement>("[data-parada-ar]")].map((p) => {
+          const c = p.getBoundingClientRect();
+          return { x: c.left - r.left, y: c.top - r.top, w: c.width, h: c.height, esquerda: p.dataset.paradaAr === "esq" };
+        });
+        const caminhos = tracar(r.width, r.height, saida, vh, paradas);
+        const fios = tracarFios(r.width, r.height, saida, botao, vh);
+        // só redesenha (e remede) quando o traçado mudou de fato
+        const chave = caminhos.join("") + fios.map((f) => f.d).join("");
+        if (chave === ultima.current) return;
+        ultima.current = chave;
+        setGeo({ w: r.width, h: r.height, caminhos, fios });
       });
     };
     const ro = new ResizeObserver(refazer);

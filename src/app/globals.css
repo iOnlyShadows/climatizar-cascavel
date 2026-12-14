@@ -35,7 +35,17 @@ body { font-family: var(--font-sans); }
 @keyframes sopro { to { stroke-dashoffset: -1000; } }
 .sopro { animation: sopro 7s linear infinite; }
 
+/* movimentos pequenos dos desenhos da seção 2 */
+@keyframes ondula { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-5px); } }
+.ondula { animation: ondula 2.6s ease-in-out infinite; }
+@keyframes flutua { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-6px); } }
+.flutua { animation: flutua 3.2s ease-in-out infinite; }
+@keyframes gira { to { transform: rotate(360deg); } }
+.gira { animation: gira 1.6s linear infinite; }
+@keyframes cai { 0% { transform: translateY(0); opacity: 0; } 20% { opacity: 1; } 100% { transform: translateY(26px); opacity: 0; } }
+.cai { animation: cai 2.4s ease-in infinite; }
+
 @media (prefers-reduced-motion: reduce) {
-  .sopro { animation: none; }
+  .sopro, .ondula, .flutua, .gira, .cai { animation: none; }
   html { scroll-behavior: auto; }
 }

@@ -213,15 +213,13 @@ function RajadaPath({ d, cab, fase, j, total, principal }: { d: string; cab: Mot
   );
 }
 
-const PUMP = [1.07, 1.045, 1.03];
-
 // a ida dos três fios: cada um leva IDA segundos e sai DEFASAGEM depois do anterior
 const IDA = 2.3;
 const DEFASAGEM = 0.3;
 const LARGADA = IDA + DEFASAGEM * 2;
 const curvaIda = cubicBezier(0.45, 0, 0.2, 1);
 
-function Fio({ ida, d, k, topo, fluxo, largada, alvo, reduzir }: { ida: string; d: string; k: number; topo: MotionValue<number>; fluxo: MotionValue<number>; largada: MotionValue<number>; alvo: React.RefObject<HTMLElement | null>; reduzir: boolean }) {
+function Fio({ ida, d, k, topo, fluxo, largada, reduzir }: { ida: string; d: string; k: number; topo: MotionValue<number>; fluxo: MotionValue<number>; largada: MotionValue<number>; reduzir: boolean }) {
   const refIda = useRef<SVGPathElement>(null);
   const ref = useRef<SVGPathElement>(null);
   const tabela = useRef<Tabela | null>(null);
@@ -231,7 +229,6 @@ function Fio({ ida, d, k, topo, fluxo, largada, alvo, reduzir }: { ida: string; 
   const { scrollY } = useScroll();
   const prog = useTransform(largada, [DEFASAGEM * k, DEFASAGEM * k + IDA], [0, 1], { ease: curvaIda });
   const cru = useMotionValue(0);
-  const pulsou = useRef(false);
 
   const atualizar = useCallback(() => {
     if (tabela.current) cru.set(ate(tabela.current, scrollY.get() + window.innerHeight * (0.6 + k * 0.07) - topo.get()));
@@ -246,13 +243,6 @@ function Fio({ ida, d, k, topo, fluxo, largada, alvo, reduzir }: { ida: string; 
     atualizar();
   }, [d, atualizar, idaMV, totalMV]);
   useMotionValueEvent(scrollY, "change", atualizar);
-
-  // o botão pulsa de leve quando o fio passa em volta dele
-  useMotionValueEvent(prog, "change", (v) => {
-    if (pulsou.current || v < 0.8 || !alvo.current) return;
-    pulsou.current = true;
-    animate(alvo.current, { scale: [1, PUMP[k], 1] }, { duration: 0.6, ease: "easeOut" });
-  });
 
   const suave = useSpring(cru, { stiffness: 38, damping: 18 });
   const cab = useTransform(() => {
@@ -356,7 +346,7 @@ export function VentoDaPagina({ children }: { children: ReactNode }) {
       {geo && (
         <svg width={geo.w} height={geo.h} viewBox={`0 0 ${geo.w} ${geo.h}`} className="pointer-events-none absolute inset-0 z-0" aria-hidden="true">
           {geo.fios.map((f, k) => (
-            <Fio key={`f${k}`} ida={f.ida} d={f.d} k={k} topo={topo} fluxo={fluxo} largada={largada} alvo={alvo} reduzir={reduzir} />
+            <Fio key={`f${k}`} ida={f.ida} d={f.d} k={k} topo={topo} fluxo={fluxo} largada={largada} reduzir={reduzir} />
           ))}
           {geo.caminhos.map((d, k) => (
             <Corrente key={k} d={d} principal={geo.caminhos.length === 1 || k === 1} liberado={liberado} fase={fase} topo={topo} reduzir={reduzir} />

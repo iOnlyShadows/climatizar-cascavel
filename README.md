@@ -7,7 +7,7 @@ Prévia de venda (sem contato com o negócio) no ar em https://ionlyshadows.gith
 - Next.js 16 (App Router) com exportação estática (`output: "export"`), Tailwind 4, Motion (`motion/react`), Lenis para rolagem suave, ícones Phosphor, Poppins via `next/font`.
 - Direção visual: tema claro com pouco azul na interface; o azul fica para o aparelho e o ar. O aparelho é desenhado no jeito de ícone (contorno grosso arredondado, preenchimento chapado em dois tons) em `src/components/Split.tsx`, e na abertura fica atrás do texto.
 - O vento (`src/components/Vento.tsx`) sai da aleta do aparelho da abertura e percorre a página inteira até o orçamento, crescendo conforme a rolagem. A bolinha na ponta é a única luz da página. No celular vira uma corrente só, pela margem.
-- Três fios finos e claros saem junto: descem por baixo dos botões, dão uma volta em espiral no "Pedir orçamento" da abertura (que pulsa de leve) e depois seguem a rolagem pelo meio da página, com rajadas que aceleram quando a pessoa rola.
+- Três fios finos e claros saem junto: descem por baixo dos botões, dão uma volta em espiral no "Pedir orçamento" da abertura e depois seguem a rolagem pelo meio da página, com rajadas que aceleram quando a pessoa rola.
 - Push na `main` publica pelo GitHub Actions (`.github/workflows/pages.yml`).
 
 ## Rodar
@@ -21,7 +21,7 @@ Capturas por ponto de rolagem: `node tools/cenas.cjs http://localhost:5178/ capt
 
 ## Seções e movimento
 
-1. Abertura: o contorno do split se desenha atrás do texto, o visor acende, a aleta abre e o vento sai. Os três fios finos vão até o botão "Pedir orçamento", dão a volta nele e ele pulsa de leve.
+1. Abertura: o contorno do split se desenha atrás do texto, o visor acende, a aleta abre e o vento sai. Os três fios finos vão até o botão "Pedir orçamento" e dão a volta nele.
 2. Cena da instalação (fixa por 3,8 telas de rolagem): calor subindo no quarto, a parede e a tubulação se desenham até a condensadora (ventilador gira com a rolagem), o filtro sai para limpeza e volta, e o ar sai com a temperatura chegando a 23°.
 3. Fio de ar: corrente com ponto de luz na margem esquerda (telas largas), acompanhando a rolagem até o formulário.
 4. Serviços em mosaico, sinais de que precisa limpar, lembrete (linha do tempo percorrida pela rolagem), nota 5,0 / 188 com contagem, dúvidas, orçamento.

@@ -57,7 +57,7 @@ export function Abertura() {
           Venda, instalação, higienização e manutenção de ar-condicionado em Cascavel e região. Orçamento rápido pelo WhatsApp.
         </motion.p>
         <motion.div custom={2} initial={reduzir ? false : "oculto"} animate="visivel" variants={sobe} className="mt-9 flex flex-wrap items-center gap-3">
-          {/* alvo dos fios de vento: eles dão a volta aqui e o botão pulsa de leve */}
+          {/* alvo dos fios de vento: eles dão a volta aqui */}
           <span data-alvo-ar className="inline-flex">
             <a href="#orcamento" className="inline-flex h-13 items-center rounded-full bg-texto px-7 font-semibold text-fundo transition-[background-color,transform] duration-300 hover:bg-[#1c3550] active:scale-[0.97]">
               Pedir orçamento

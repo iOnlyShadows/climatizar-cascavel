@@ -19,12 +19,12 @@ const path = require("path");
     const y = (sel) => document.querySelector(sel).getBoundingClientRect().top + scrollY - 72;
     return [
       ["01-abertura", 0],
-      ["02-caminho", y("#como")],
-      ["03-caminho-b", y("#como") + vh * 0.85],
-      ["04-caminho-c", y("#como") + vh * 1.7],
-      ["05-caminho-d", y("#como") + vh * 2.5],
-      ["06-servicos", y("#servicos")],
-      ["07-servicos-b", y("#servicos") + vh * 0.8],
+      ["02-servicos", y("#servicos")],
+      ["03-servicos-b", y("#servicos") + vh * 0.85],
+      ["04-servicos-c", y("#servicos") + vh * 1.7],
+      ["05-servicos-d", y("#servicos") + vh * 2.5],
+      ["06-atendimento", y("#atendimento")],
+      ["07-atendimento-b", y("#atendimento") + vh * 0.8],
       ["08-sinais", y("#lembrete") - vh * 0.9],
       ["09-lembrete", y("#lembrete")],
       ["10-nota", y("#avaliacoes")],

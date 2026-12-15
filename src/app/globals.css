@@ -35,17 +35,21 @@ body { font-family: var(--font-sans); }
 @keyframes sopro { to { stroke-dashoffset: -1000; } }
 .sopro { animation: sopro 7s linear infinite; }
 
-/* movimentos pequenos dos desenhos da seção 2 */
-@keyframes ondula { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-5px); } }
-.ondula { animation: ondula 2.6s ease-in-out infinite; }
-@keyframes flutua { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-6px); } }
-.flutua { animation: flutua 3.2s ease-in-out infinite; }
-@keyframes gira { to { transform: rotate(360deg); } }
-.gira { animation: gira 1.6s linear infinite; }
-@keyframes cai { 0% { transform: translateY(0); opacity: 0; } 20% { opacity: 1; } 100% { transform: translateY(26px); opacity: 0; } }
-.cai { animation: cai 2.4s ease-in infinite; }
+/* animações curtas dos desenhos dos serviços (seção 2); param quando o bloco sai da tela */
+@keyframes sobe { 0% { transform: translateY(14px); opacity: 0; } 25% { opacity: 1; } 100% { transform: translateY(-60px); opacity: 0; } }
+.sobe { animation: sobe 3.4s ease-out infinite; }
+@keyframes nivela { 0% { transform: translateX(-30px); } 25% { transform: translateX(18px); } 38% { transform: translateX(-8px); } 48% { transform: translateX(4px); } 55%, 86% { transform: translateX(0); } 100% { transform: translateX(-30px); } }
+.nivela { animation: nivela 5s ease-in-out infinite; }
+@keyframes borrifa { 0% { transform: translate(0, 0); opacity: 0; } 15% { opacity: 1; } 100% { transform: translate(var(--dx), var(--dy)); opacity: 0; } }
+.borrifa { animation: borrifa 1.6s ease-out infinite; }
+@keyframes brilha { 0%, 55%, 100% { transform: scale(0.6); opacity: 0.35; } 75% { transform: scale(1.1); opacity: 1; } }
+.brilha { animation: brilha 2.6s ease-in-out infinite; }
+@keyframes mede { 0% { transform: rotate(-125deg); } 30% { transform: rotate(48deg); } 40% { transform: rotate(30deg); } 48% { transform: rotate(40deg); } 54%, 86% { transform: rotate(37deg); } 100% { transform: rotate(-125deg); } }
+.mede { animation: mede 6s ease-in-out infinite; }
+[data-vivo="0"] .laco { animation-play-state: paused; }
 
 @media (prefers-reduced-motion: reduce) {
-  .sopro, .ondula, .flutua, .gira, .cai { animation: none; }
+  .sopro, .laco { animation: none; }
+  .mede { transform: rotate(37deg); }
   html { scroll-behavior: auto; }
 }

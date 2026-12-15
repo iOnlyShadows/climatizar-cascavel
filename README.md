@@ -22,9 +22,9 @@ Capturas por ponto de rolagem: `node tools/cenas.cjs http://localhost:5178/ capt
 ## Seções e movimento
 
 1. Abertura: o contorno do split se desenha atrás do texto, o visor acende, a aleta abre e o vento sai. Os três fios finos vão até o botão "Pedir orçamento" e dão a volta nele.
-2. Do quarto abafado ao ar do jeito certo (`src/components/Caminho.tsx`): quatro blocos em ziguezague que rolam normalmente, sem prender a tela. Cada bloco se desenha quando aparece, a temperatura cai de 32° a 23° ao longo deles e o vento dá uma volta em torno de cada um. A corrente principal passa pelo vão entre os blocos.
+2. Serviços (`src/components/Servicos.tsx`): venda, instalação, higienização e manutenção em quatro blocos em ziguezague que rolam normalmente. Cada serviço tem um objeto próprio no traço de ícone (caixa aberta, nível de bolha, borrifador, manômetro) que se desenha uma vez e depois mantém uma animação curta, pausada quando o bloco sai da tela. O vento dá uma volta em cada bloco e a corrente principal passa pelo vão entre eles.
 3. Fio de ar: corrente com ponto de luz na margem esquerda (telas largas), acompanhando a rolagem até o formulário.
-4. Serviços em mosaico, sinais de que precisa limpar, lembrete (linha do tempo percorrida pela rolagem), nota 5,0 / 188 com contagem, dúvidas, orçamento.
+4. Atendimento em mosaico (`src/components/Atendimento.tsx`): casas, comércios, escritórios e consultórios, empresas com vários aparelhos e a área (Cascavel e região). Depois: sinais de que precisa limpar, lembrete (linha do tempo percorrida pela rolagem), nota 5,0 / 188 com contagem, dúvidas, orçamento.
 
 Tudo respeita `prefers-reduced-motion`.
 

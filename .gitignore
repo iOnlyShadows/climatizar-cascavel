@@ -46,3 +46,5 @@ next-env.d.ts
 # projeto do vídeo
 /video/node_modules/
 /video/out/
+
+.vercel

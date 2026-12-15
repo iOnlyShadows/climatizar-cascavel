@@ -2,10 +2,11 @@
 
 import { animate, motion, useInView, useMotionValue, useReducedMotion, useTransform, type MotionValue } from "motion/react";
 import { useEffect, useRef, useState, type ComponentType } from "react";
-import { AZUL_CLARO, AZUL_MEDIO, BRANCO, linha, useForma, useTraco } from "./Split";
+import { AZUL, AZUL_CLARO, AZUL_MEDIO, BRANCO, CALOR, linha, useForma, useTraco } from "./Split";
 
 // Seção 2: os quatro serviços da Climatizar, em blocos em ziguezague que rolam normal.
-// Cada serviço tem um objeto próprio no traço de ícone. O desenho se faz uma vez quando o bloco aparece
+// Cada serviço mostra a cena que a pessoa reconhece de cara (caixa com preço, aparelho indo para a parede,
+// borrifador limpando, condensadora com chave inglesa), no traço de ícone. O desenho se faz uma vez quando o bloco aparece
 // e depois fica uma animação curta e leve, que só roda enquanto o bloco está na tela.
 // O vento dá uma volta em cada bloco e a corrente principal da página passa no vão entre eles.
 
@@ -13,120 +14,187 @@ const suave = [0.65, 0, 0.35, 1] as const;
 
 type Desenho = ComponentType<{ p: MotionValue<number> }>;
 
-// venda: caixa aberta e o frio saindo dela
+// cores de apoio, usadas pouco: laranja da página para preço e ferramenta, menta para limpo e pronto
+const LARANJA_CLARO = "#fff1e6";
+const MENTA = "#3a9e78";
+const MENTA_CLARO = "#ddf2e8";
+const SUJEIRA = "#b3a99c";
+const CINZA = "#9fb3c7";
+
+// split pequeno e simples, só para dar contexto ao serviço (200 x 74 a partir de x, y)
+function SplitPequeno({ p, x, y }: { p: MotionValue<number>; x: number; y: number }) {
+  const corpo = useForma(useTransform(p, [0, 0.6], [0, 1]));
+  const faixa = useForma(useTransform(p, [0.3, 0.8], [0, 1]));
+  const aleta = useForma(useTransform(p, [0.5, 1], [0, 1]));
+  return (
+    <g transform={`translate(${x} ${y})`}>
+      <motion.rect x={0} y={0} width={200} height={62} rx={12} {...linha} fill={BRANCO} style={corpo} />
+      <motion.path d="M 0 42 H 200 V 50 a 12 12 0 0 1 -12 12 H 12 a 12 12 0 0 1 -12 -12 Z" {...linha} fill={AZUL_CLARO} style={faixa} />
+      <motion.rect x={146} y={14} width={34} height={14} rx={4} {...linha} fill={AZUL_CLARO} style={aleta} />
+      <motion.rect x={24} y={66} width={152} height={8} rx={4} {...linha} fill={AZUL_MEDIO} style={aleta} />
+    </g>
+  );
+}
+
+// venda: caixa de aparelho novo com etiqueta de preço balançando
 function Venda({ p }: { p: MotionValue<number> }) {
-  const abas = useForma(useTransform(p, [0, 0.5], [0, 1]));
-  const caixa = useForma(useTransform(p, [0.15, 0.7], [0, 1]));
-  const fita = useForma(useTransform(p, [0.5, 0.85], [0, 1]));
-  const chao = useTraco(useTransform(p, [0.6, 1], [0, 1]));
-  const frio = useTransform(p, [0.85, 1], [0, 1]);
+  const caixa = useForma(useTransform(p, [0, 0.55], [0, 1]));
+  const tampa = useTraco(useTransform(p, [0.3, 0.65], [0, 1]));
+  const estampa = useTraco(useTransform(p, [0.45, 0.85], [0, 1]));
+  const chao = useTraco(useTransform(p, [0.5, 0.9], [0, 1]));
+  const etiqueta = useTransform(p, [0.8, 1], [0, 1]);
   return (
     <>
-      <motion.path d="M 120 186 H 300" {...linha} stroke="#c8d5e2" style={chao} />
-      <motion.g style={{ opacity: frio }}>
-        {[0, 1].map((i) => (
-          <g key={i} className="laco sobe" style={{ animationDelay: `${-i * 1.7}s` }}>
-            <g transform={`translate(${196 + i * 28} 82)`} {...linha} stroke={AZUL_MEDIO}>
-              <path d="M 0 -11 V 11 M -9.5 -5.5 L 9.5 5.5 M -9.5 5.5 L 9.5 -5.5" />
-            </g>
+      <motion.path d="M 106 198 H 314" {...linha} stroke="#c8d5e2" style={chao} />
+      <motion.rect x={128} y={84} width={164} height={112} rx={10} {...linha} fill={BRANCO} style={caixa} />
+      <motion.rect x={198} y={84} width={24} height={26} {...linha} fill={AZUL_CLARO} style={caixa} />
+      <motion.path d="M 128 110 H 292" {...linha} style={tampa} />
+      {/* o desenho de um split impresso na caixa */}
+      <motion.path d="M 168 126 H 252 a 7 7 0 0 1 7 7 V 152 a 7 7 0 0 1 -7 7 H 168 a 7 7 0 0 1 -7 -7 V 133 a 7 7 0 0 1 7 -7 Z M 161 147 H 259" {...linha} stroke={AZUL_MEDIO} style={estampa} />
+      <motion.path d="M 186 166 q 4 7 0 14 M 210 166 q 4 7 0 14 M 234 166 q 4 7 0 14" {...linha} stroke={AZUL_MEDIO} style={estampa} />
+      <motion.g style={{ opacity: etiqueta }}>
+        <path d="M 288 88 Q 300 74 312 70" {...linha} strokeWidth={2} />
+        <g className="laco balanca" style={{ transformOrigin: "312px 70px" }}>
+          <g transform="translate(312 70) rotate(24)">
+            <path d="M -6 -1 L 12 -15 H 66 a 8 8 0 0 1 8 8 V 13 a 8 8 0 0 1 -8 8 H 12 Z" {...linha} stroke={CALOR} fill={LARANJA_CLARO} />
+            <circle cx={6} cy={3} r={3} {...linha} stroke={CALOR} />
+            <text x={42} y={9} textAnchor="middle" fontSize={15} fontWeight={700} fill={CALOR} style={{ fontFamily: "var(--font-poppins)" }}>R$</text>
+          </g>
+        </g>
+      </motion.g>
+    </>
+  );
+}
+
+// instalação: o aparelho sobe e encaixa no lugar marcado na parede; a furadeira trabalha ao lado
+function Instalacao({ p }: { p: MotionValue<number> }) {
+  const marca = useTraco(useTransform(p, [0, 0.35], [0, 1]));
+  const sobe = useTransform(p, [0.35, 0.85], [30, 0]);
+  const furadeira = useForma(useTransform(p, [0.3, 0.8], [0, 1]));
+  const detalhe = useTraco(useTransform(p, [0.6, 0.95], [0, 1]));
+  const po = useTransform(p, [0.9, 1], [0, 1]);
+  return (
+    <>
+      <motion.rect x={62} y={40} width={200} height={62} rx={12} fill="none" stroke={CINZA} strokeWidth={2} strokeDasharray="7 7" style={marca} />
+      <motion.g style={{ y: sobe }}>
+        <SplitPequeno p={p} x={62} y={40} />
+      </motion.g>
+      <motion.g style={{ opacity: po }}>
+        {[0, 1, 2].map((i) => (
+          <g key={i} className="laco cai" style={{ animationDelay: `${-i * 0.5}s` }}>
+            <circle cx={286 - i * 6} cy={134} r={2.4} fill={CINZA} />
           </g>
         ))}
       </motion.g>
-      <motion.path d="M 140 98 L 116 70 H 196 L 210 98" {...linha} fill={BRANCO} style={abas} />
-      <motion.path d="M 280 98 L 304 70 H 224 L 210 98" {...linha} fill={BRANCO} style={abas} />
-      <motion.rect x={140} y={98} width={140} height={86} rx={10} {...linha} fill={BRANCO} style={caixa} />
-      <motion.rect x={196} y={98} width={28} height={86} {...linha} fill={AZUL_CLARO} style={fita} />
+      <g className="laco treme">
+        <motion.path d="M 290 130 H 314" {...linha} strokeWidth={3.4} style={detalhe} />
+        <motion.rect x={314} y={122} width={14} height={16} rx={3} {...linha} fill={AZUL_CLARO} style={furadeira} />
+        <motion.path d="M 348 148 L 340 188 H 366 L 374 148" {...linha} fill={LARANJA_CLARO} style={furadeira} />
+        <motion.rect x={328} y={112} width={64} height={36} rx={12} {...linha} fill={LARANJA_CLARO} style={furadeira} />
+        <motion.rect x={334} y={188} width={44} height={14} rx={4} {...linha} fill={AZUL_CLARO} style={furadeira} />
+        <motion.path d="M 362 122 V 138 M 370 122 V 138" {...linha} stroke={CALOR} style={detalhe} />
+        <motion.path d="M 347 154 q -9 3 -8 13" {...linha} style={detalhe} />
+      </g>
     </>
   );
 }
 
-// instalação: nível de bolha no suporte, a bolha vai até o meio
-function Instalacao({ p }: { p: MotionValue<number> }) {
-  const suporte = useTraco(useTransform(p, [0, 0.5], [0, 1]));
-  const nivel = useForma(useTransform(p, [0.2, 0.75], [0, 1]));
-  const visor = useForma(useTransform(p, [0.5, 0.9], [0, 1]));
-  const marcas = useTraco(useTransform(p, [0.7, 1], [0, 1]));
-  const bolha = useTransform(p, [0.85, 1], [0, 1]);
-  return (
-    <>
-      <motion.path d="M 104 150 H 316 M 136 150 V 190 L 172 150 M 284 150 V 190 L 248 150" {...linha} stroke="#9fb3c7" style={suporte} />
-      <motion.rect x={96} y={96} width={228} height={52} rx={14} {...linha} fill={BRANCO} style={nivel} />
-      <motion.rect x={166} y={108} width={88} height={28} rx={14} {...linha} fill={AZUL_CLARO} style={visor} />
-      <motion.path d="M 196 108 V 136 M 224 108 V 136" {...linha} stroke={AZUL_MEDIO} style={marcas} />
-      <motion.g style={{ opacity: bolha }}>
-        <g className="laco nivela">
-          <ellipse cx={210} cy={122} rx={10} ry={7.5} {...linha} fill={BRANCO} stroke={AZUL_MEDIO} />
-        </g>
-      </motion.g>
-      <motion.circle cx={124} cy={122} r={7} {...linha} style={marcas} />
-      <motion.circle cx={296} cy={122} r={7} {...linha} style={marcas} />
-    </>
-  );
-}
-
-// higienização: borrifador soltando gotas e o brilho de limpo
-const gotas = [
-  { dx: 70, dy: -26 },
-  { dx: 92, dy: -8 },
-  { dx: 84, dy: 12 },
-  { dx: 104, dy: 28 },
-  { dx: 60, dy: 6 },
+// higienização: borrifador limpando o aparelho, a sujeira some e fica o brilho de limpo
+const nevoa = [
+  { dx: 56, dy: -30 },
+  { dx: 76, dy: -20 },
+  { dx: 64, dy: -46 },
+  { dx: 88, dy: -36 },
+  { dx: 46, dy: -16 },
+  { dx: 82, dy: -52 },
+];
+const brilhos = [
+  { x: 356, y: 28, a: 0 },
+  { x: 372, y: 104, a: -0.5 },
+  { x: 134, y: 30, a: -1 },
 ];
 
 function Higienizacao({ p }: { p: MotionValue<number> }) {
-  const frasco = useForma(useTransform(p, [0, 0.55], [0, 1]));
-  const gatilho = useForma(useTransform(p, [0.3, 0.75], [0, 1]));
-  const liquido = useForma(useTransform(p, [0.55, 0.9], [0, 1]));
-  const spray = useTransform(p, [0.85, 1], [0, 1]);
+  const frasco = useForma(useTransform(p, [0.3, 0.8], [0, 1]));
+  const detalhe = useTraco(useTransform(p, [0.55, 0.9], [0, 1]));
+  const vivo = useTransform(p, [0.85, 1], [0, 1]);
   return (
     <>
-      <motion.rect x={132} y={78} width={32} height={22} rx={5} {...linha} fill={BRANCO} style={gatilho} />
-      <motion.path d="M 124 78 V 66 Q 124 56 134 56 H 196 L 204 66 H 176 V 78 Z" {...linha} fill={BRANCO} style={gatilho} />
-      <motion.path d="M 172 80 q 12 12 0 26" {...linha} style={gatilho} />
-      <motion.rect x={116} y={100} width={64} height={90} rx={16} {...linha} fill={BRANCO} style={frasco} />
-      <motion.path d="M 118 146 H 178 V 174 a 14 14 0 0 1 -14 14 H 132 a 14 14 0 0 1 -14 -14 Z" {...linha} strokeWidth={0} fill={AZUL_CLARO} style={liquido} />
-      <motion.g style={{ opacity: spray }}>
-        {gotas.map((g, i) => (
-          <g key={i} className="laco borrifa" style={{ ["--dx" as string]: `${g.dx}px`, ["--dy" as string]: `${g.dy}px`, animationDelay: `${-i * 0.32}s` }}>
-            <circle cx={212} cy={62} r={3.4} fill={AZUL_MEDIO} />
+      <SplitPequeno p={p} x={158} y={38} />
+      <motion.g style={{ opacity: vivo }}>
+        {[
+          [190, 58],
+          [236, 52],
+          [282, 64],
+          [318, 54],
+        ].map(([x, y], i) => (
+          <g key={i} className="laco sujeira">
+            <circle cx={x} cy={y} r={3.2} fill={SUJEIRA} />
           </g>
         ))}
-        <g className="laco brilha" style={{ transformBox: "fill-box", transformOrigin: "center" }}>
-          <path d="M 318 64 q 2 12 12 14 q -10 2 -12 14 q -2 -12 -12 -14 q 10 -2 12 -14 Z" {...linha} fill={AZUL_CLARO} />
-        </g>
+        {nevoa.map((g, i) => (
+          <g key={i} className="laco nevoa" style={{ ["--dx" as string]: `${g.dx}px`, ["--dy" as string]: `${g.dy}px`, animationDelay: `${i * 0.1}s` }}>
+            <circle cx={150} cy={128} r={3.8} fill={AZUL_MEDIO} />
+          </g>
+        ))}
+        {brilhos.map((b, i) => (
+          <g key={i} className="laco cintila" style={{ transformBox: "fill-box", transformOrigin: "center", animationDelay: `${b.a * 0.3}s` }}>
+            <path d={`M ${b.x} ${b.y - 11} q 1.6 9.4 11 11 q -9.4 1.6 -11 11 q -1.6 -9.4 -11 -11 q 9.4 -1.6 11 -11 Z`} {...linha} stroke={MENTA} fill={MENTA_CLARO} />
+          </g>
+        ))}
       </motion.g>
+      <motion.rect x={88} y={138} width={28} height={18} rx={4} {...linha} fill={BRANCO} style={frasco} />
+      <motion.path d="M 82 138 V 128 Q 82 118 92 118 H 140 L 148 126 H 122 V 138 Z" {...linha} fill={BRANCO} style={frasco} />
+      <motion.path d="M 118 140 q 10 10 0 22" {...linha} style={detalhe} />
+      <motion.rect x={74} y={156} width={56} height={52} rx={14} {...linha} fill={BRANCO} style={frasco} />
+      <motion.path d="M 76 180 H 128 V 194 a 12 12 0 0 1 -12 12 H 88 a 12 12 0 0 1 -12 -12 Z" fill={MENTA_CLARO} style={{ opacity: vivo }} />
     </>
   );
 }
 
-// manutenção: manômetro medindo, o ponteiro sobe até a faixa certa
+// manutenção: condensadora com a hélice girando, chave inglesa trabalhando e o sinal de pronto
 function Manutencao({ p }: { p: MotionValue<number> }) {
-  const corpo = useForma(useTransform(p, [0, 0.55], [0, 1]));
-  const tubo = useTraco(useTransform(p, [0.3, 0.7], [0, 1]));
-  const escala = useTraco(useTransform(p, [0.45, 0.85], [0, 1]));
-  const faixa = useTraco(useTransform(p, [0.65, 0.95], [0, 1]));
-  const ponteiro = useTransform(p, [0.85, 1], [0, 1]);
+  const caixa = useForma(useTransform(p, [0, 0.55], [0, 1]));
+  const grade = useTraco(useTransform(p, [0.3, 0.75], [0, 1]));
+  const helice = useForma(useTransform(p, [0.45, 0.85], [0, 1]));
+  const chave = useForma(useTransform(p, [0.6, 0.95], [0, 1]));
+  const pronto = useTransform(p, [0.9, 1], [0, 1]);
   return (
     <>
-      <motion.path d="M 210 178 V 196 H 320" {...linha} strokeWidth={4} style={tubo} />
-      <motion.circle cx={210} cy={112} r={66} {...linha} fill={BRANCO} style={corpo} />
-      <motion.path d="M 172.2 149.8 A 53.5 53.5 0 1 1 247.8 149.8" {...linha} stroke="#c8d5e2" strokeWidth={5} style={escala} />
-      <motion.path d="M 223.8 60.3 A 53.5 53.5 0 0 1 256.3 85.25" {...linha} stroke={AZUL_MEDIO} strokeWidth={5} style={faixa} />
-      <motion.g style={{ opacity: ponteiro }}>
-        <g className="laco mede" style={{ transformOrigin: "210px 112px" }}>
-          <path d="M 210 112 L 210 72" {...linha} strokeWidth={3.4} />
+      <motion.path d="M 138 186 V 196 H 162 V 186 M 258 186 V 196 H 282 V 186" {...linha} style={grade} />
+      <motion.rect x={120} y={44} width={180} height={142} rx={12} {...linha} fill={BRANCO} style={caixa} />
+      <motion.circle cx={190} cy={115} r={50} {...linha} fill={AZUL_CLARO} style={caixa} />
+      <motion.path d="M 258 72 H 284 M 258 88 H 284 M 258 104 H 284 M 258 120 H 284 M 258 136 H 284 M 258 152 H 284" {...linha} stroke={AZUL_MEDIO} style={grade} />
+      <motion.g style={helice}>
+        <g className="laco gira" style={{ transformOrigin: "190px 115px" }}>
+          {[0, 120, 240].map((a) => (
+            <path key={a} d="M 190 115 C 196 96, 214 88, 222 100 C 214 108, 202 112, 190 115 Z" {...linha} fill={BRANCO} transform={`rotate(${a} 190 115)`} />
+          ))}
         </g>
-        <circle cx={210} cy={112} r={6} {...linha} fill={BRANCO} />
+        <circle cx={190} cy={115} r={7} fill={AZUL} />
+      </motion.g>
+      <motion.g style={chave}>
+        <g className="laco aperta" style={{ transformOrigin: "300px 160px" }}>
+          <g transform="translate(300 160) rotate(-38)">
+            <path d="M -33 -6 L -24 -6 L -24 6 L -33 6 A 15 15 0 0 0 -8 9 L 58 7 A 7 7 0 0 0 58 -7 L -8 -9 A 15 15 0 0 0 -33 -6 Z" {...linha} fill="#e9eef3" />
+          </g>
+        </g>
+      </motion.g>
+      <motion.g style={{ opacity: pronto }}>
+        <g className="laco pronto" style={{ transformBox: "fill-box", transformOrigin: "center" }}>
+          <circle cx={304} cy={48} r={18} {...linha} stroke={MENTA} fill={MENTA_CLARO} />
+          <path d="M 295 48 l 6 6 l 12 -13" {...linha} stroke={MENTA} strokeWidth={3} />
+        </g>
       </motion.g>
     </>
   );
 }
 
 const servicos: { titulo: string; texto: string; Desenho: Desenho; rotulo: string }[] = [
-  { titulo: "Venda de ar-condicionado", texto: "Ajuda para escolher os BTUs certos para o cômodo, com a instalação feita pela própria Climatizar.", Desenho: Venda, rotulo: "Caixa de aparelho novo aberta, com o frio saindo" },
-  { titulo: "Instalação", texto: "Suporte firme e no nível, vácuo na tubulação e dreno com caimento certo. Teste antes de ir embora.", Desenho: Instalacao, rotulo: "Nível de bolha sobre o suporte, com a bolha no centro" },
-  { titulo: "Higienização", texto: "Filtro, serpentina, turbina e bandeja limpos. Acaba o cheiro de mofo e o ar volta a sair limpo.", Desenho: Higienizacao, rotulo: "Borrifador soltando gotas de limpeza" },
-  { titulo: "Manutenção", texto: "Não gela, pinga ou faz barulho? A gente mede, encontra a causa e resolve.", Desenho: Manutencao, rotulo: "Manômetro com o ponteiro na faixa certa" },
+  { titulo: "Venda de ar-condicionado", texto: "Ajuda para escolher os BTUs certos para o cômodo, com a instalação feita pela própria Climatizar.", Desenho: Venda, rotulo: "Caixa de ar-condicionado novo com etiqueta de preço" },
+  { titulo: "Instalação", texto: "Suporte firme e no nível, vácuo na tubulação e dreno com caimento certo. Teste antes de ir embora.", Desenho: Instalacao, rotulo: "Ar-condicionado encaixando na parede, com uma furadeira ao lado" },
+  { titulo: "Higienização", texto: "Filtro, serpentina, turbina e bandeja limpos. Acaba o cheiro de mofo e o ar volta a sair limpo.", Desenho: Higienizacao, rotulo: "Borrifador limpando o ar-condicionado, a sujeira saindo e o aparelho brilhando" },
+  { titulo: "Manutenção", texto: "Não gela, pinga ou faz barulho? A gente mede, encontra a causa e resolve.", Desenho: Manutencao, rotulo: "Condensadora com chave inglesa e sinal de pronto" },
 ];
 
 // distância da volta de vento até a borda do bloco

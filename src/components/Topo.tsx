@@ -11,15 +11,16 @@ const links = [
 ];
 
 // Transparente no topo; ganha fundo depois que a pessoa rola.
+// Fundo quase opaco em vez de desfoque: desfocar o que passa por baixo custa caro a cada quadro de rolagem.
 export function Topo() {
   const { scrollY } = useScroll();
-  const fundo = useTransform(scrollY, [0, 240], ["rgba(244,247,250,0)", "rgba(244,247,250,0.86)"]);
+  const fundo = useTransform(scrollY, [0, 240], ["rgba(244,247,250,0)", "rgba(244,247,250,0.97)"]);
   const borda = useTransform(scrollY, [0, 240], ["rgba(15,34,53,0)", "rgba(15,34,53,0.08)"]);
 
   return (
     <motion.header
       style={{ backgroundColor: fundo, borderColor: borda }}
-      className="fixed inset-x-0 top-0 z-40 border-b backdrop-blur-md"
+      className="fixed inset-x-0 top-0 z-40 border-b"
     >
       <div className="mx-auto flex h-[72px] max-w-[1320px] items-center justify-between gap-6 px-5 md:px-8">
         <a href="#topo" aria-label="Climatizar Cascavel, voltar ao início" className="shrink-0">

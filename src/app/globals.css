@@ -22,8 +22,8 @@ html {
   color: var(--color-texto);
   -webkit-font-smoothing: antialiased;
 }
-html.lenis, html.lenis body { height: auto; }
-.lenis.lenis-smooth { scroll-behavior: auto !important; }
+/* rolagem nativa (roda fora do JavaScript); os links do menu deslizam e param abaixo do cabeçalho */
+html { scroll-behavior: smooth; scroll-padding-top: 72px; }
 
 body { font-family: var(--font-sans); }
 

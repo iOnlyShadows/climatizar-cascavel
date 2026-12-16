@@ -4,7 +4,7 @@ Prévia de venda (sem contato com o negócio) no ar em https://ionlyshadows.gith
 
 ## Stack
 
-- Next.js 16 (App Router) com exportação estática (`output: "export"`), Tailwind 4, Motion (`motion/react`), Lenis para rolagem suave, ícones Phosphor, Poppins via `next/font`.
+- Next.js 16 (App Router) com exportação estática (`output: "export"`), Tailwind 4, Motion (`motion/react`), rolagem nativa (sem Lenis, mais leve), ícones Phosphor, Poppins via `next/font`.
 - Direção visual: tema claro com pouco azul na interface; o azul fica para o aparelho e o ar. O aparelho é desenhado no jeito de ícone (contorno grosso arredondado, preenchimento chapado em dois tons) em `src/components/Split.tsx`, e na abertura fica atrás do texto.
 - O vento (`src/components/Vento.tsx`) sai da aleta do aparelho da abertura e percorre a página inteira até o orçamento, crescendo conforme a rolagem. A bolinha na ponta é a única luz da página. No celular vira uma corrente só, pela margem.
 - Três fios finos e claros saem junto: descem por baixo dos botões, dão uma volta em espiral no "Pedir orçamento" da abertura e depois seguem a rolagem pelo meio da página, com rajadas que aceleram quando a pessoa rola.

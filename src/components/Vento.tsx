@@ -21,52 +21,73 @@ import { AZUL_MEDIO } from "./Split";
 const PONTA = 0.8;
 const RAJADA = 64;
 
-type Tabela = { total: number; ys: Float32Array; ls: Float32Array };
+// ys: altura máxima já alcançada (para achar o comprimento pela rolagem); xs e yr: ponto real (para a bolinha)
+type Tabela = { total: number; ys: Float32Array; ls: Float32Array; xs: Float32Array; yr: Float32Array };
 
-// Mede trecho por trecho: getPointAtLength num caminho longo percorre tudo desde o início a cada
-// chamada, e com mil amostras isso travava a página ao abrir. Num trecho curto cada chamada é barata.
+// Monta a tabela comprimento -> ponto do caminho. As curvas C (quase tudo) são calculadas aqui mesmo,
+// com a fórmula da Bézier: pedir ponto a ponto ao navegador (getPointAtLength) somava meio segundo
+// de travada ao abrir a página. Só os poucos arcos A da espiral do botão ainda são medidos pelo navegador.
 const NS = "http://www.w3.org/2000/svg";
 function medir(caminho: SVGPathElement): Tabela {
   const d = caminho.getAttribute("d") ?? "";
   const comandos = d.match(/[MCA][^MCA]*/g) ?? [];
-  const temp = document.createElementNS(NS, "path");
-  caminho.parentNode?.appendChild(temp);
+  let temp: SVGPathElement | null = null;
   const ys: number[] = [];
   const ls: number[] = [];
+  const xs: number[] = [];
+  const yr: number[] = [];
   let x0 = 0;
   let y0 = 0;
   let base = 0;
+  const ponto = (x: number, y: number, l: number) => {
+    ys.push(Math.max(y, ys[ys.length - 1] ?? -Infinity));
+    ls.push(l);
+    xs.push(x);
+    yr.push(y);
+  };
   for (const c of comandos) {
     const nums = c.slice(1).trim().split(/[\s,]+/).map(Number);
     const fx = nums[nums.length - 2];
     const fy = nums[nums.length - 1];
     if (c[0] === "M") {
-      x0 = fx;
-      y0 = fy;
-      if (!ys.length) {
-        ys.push(fy);
-        ls.push(0);
+      if (!ys.length) ponto(fx, fy, 0);
+    } else if (c[0] === "C") {
+      const [ax, ay, bx, by] = nums;
+      const corda = Math.hypot(ax - x0, ay - y0) + Math.hypot(bx - ax, by - ay) + Math.hypot(fx - bx, fy - by);
+      const n = Math.max(4, Math.ceil(corda / 6));
+      let px = x0;
+      let py = y0;
+      for (let i = 1; i <= n; i++) {
+        const t = i / n;
+        const u = 1 - t;
+        const x = u * u * u * x0 + 3 * u * u * t * ax + 3 * u * t * t * bx + t * t * t * fx;
+        const y = u * u * u * y0 + 3 * u * u * t * ay + 3 * u * t * t * by + t * t * t * fy;
+        base += Math.hypot(x - px, y - py);
+        ponto(x, y, base);
+        px = x;
+        py = y;
       }
-      continue;
+    } else {
+      if (!temp) {
+        temp = document.createElementNS(NS, "path");
+        caminho.parentNode?.appendChild(temp);
+      }
+      temp.setAttribute("d", `M ${x0} ${y0} ${c}`);
+      const tam = temp.getTotalLength();
+      const n = Math.max(1, Math.ceil(tam / 12));
+      for (let i = 1; i <= n; i++) {
+        const l = (i / n) * tam;
+        const pt = temp.getPointAtLength(l);
+        ponto(pt.x, pt.y, base + l);
+      }
+      base += tam;
     }
-    temp.setAttribute("d", `M ${x0} ${y0} ${c}`);
-    const tam = temp.getTotalLength();
-    const n = Math.max(1, Math.ceil(tam / 12));
-    for (let i = 1; i <= n; i++) {
-      const l = (i / n) * tam;
-      ys.push(Math.max(temp.getPointAtLength(l).y, ys[ys.length - 1] ?? -Infinity));
-      ls.push(base + l);
-    }
-    base += tam;
     x0 = fx;
     y0 = fy;
   }
-  temp.remove();
-  if (ys.length < 2) {
-    ys.push(ys[0] ?? 0);
-    ls.push(0);
-  }
-  return { total: base, ys: Float32Array.from(ys), ls: Float32Array.from(ls) };
+  temp?.remove();
+  if (ys.length < 2) ponto(xs[0] ?? 0, yr[0] ?? 0, 0);
+  return { total: base, ys: Float32Array.from(ys), ls: Float32Array.from(ls), xs: Float32Array.from(xs), yr: Float32Array.from(yr) };
 }
 
 // comprimento do caminho até a altura y (o vento só desce)
@@ -83,6 +104,23 @@ function ate(t: Tabela, y: number) {
   }
   const f = (y - ys[a]) / Math.max(1e-6, ys[b] - ys[a]);
   return ls[a] + f * (ls[b] - ls[a]);
+}
+
+// ponto do caminho no comprimento l, pela tabela (getPointAtLength num caminho longo custa caro a cada quadro)
+function pontoEm(t: Tabela, l: number) {
+  const { ls, xs, yr } = t;
+  if (l <= 0) return { x: xs[0], y: yr[0] };
+  const n = ls.length - 1;
+  if (l >= ls[n]) return { x: xs[n], y: yr[n] };
+  let a = 0;
+  let b = n;
+  while (b - a > 1) {
+    const m = (a + b) >> 1;
+    if (ls[m] < l) a = m;
+    else b = m;
+  }
+  const f = (l - ls[a]) / Math.max(1e-6, ls[b] - ls[a]);
+  return { x: xs[a] + f * (xs[b] - xs[a]), y: yr[a] + f * (yr[b] - yr[a]) };
 }
 
 // curva suave passando pelos pontos (Catmull-Rom convertida em Bézier)
@@ -229,8 +267,8 @@ function Corrente({ d, principal, liberado, fase, topo, reduzir }: { d: string; 
   const by = useMotionValue(-50);
   const bolinha = useTransform(cab, (h) => (h > 6 ? 1 : 0));
   useMotionValueEvent(cab, "change", (h) => {
-    if (!principal || !ref.current) return;
-    const p = ref.current.getPointAtLength(h);
+    if (!principal || !tabela.current) return;
+    const p = pontoEm(tabela.current, h);
     bx.set(p.x);
     by.set(p.y);
   });
@@ -241,7 +279,11 @@ function Corrente({ d, principal, liberado, fase, topo, reduzir }: { d: string; 
       {!reduzir &&
         [0, 1, 2].map((j) => <RajadaPath key={j} d={d} cab={cab} fase={fase} j={j} total={total} principal={principal} />)}
       {principal && (
-        <motion.circle cx={bx} cy={by} r={6} fill={AZUL_MEDIO} stroke="#ffffff" strokeWidth={2.5} style={{ opacity: bolinha, filter: "drop-shadow(0 0 8px rgba(78,163,232,0.65))" }} />
+        // halo em círculo chapado: filtro de sombra num elemento que se move repinta a cada quadro
+        <motion.g style={{ opacity: bolinha }}>
+          <motion.circle cx={bx} cy={by} r={13} fill={AZUL_MEDIO} fillOpacity={0.16} />
+          <motion.circle cx={bx} cy={by} r={6} fill={AZUL_MEDIO} stroke="#ffffff" strokeWidth={2.5} />
+        </motion.g>
       )}
     </g>
   );
@@ -260,6 +302,32 @@ function RajadaPath({ d, cab, fase, j, total, principal }: { d: string; cab: Mot
       style={{ strokeDashoffset: deslocamento, opacity: opacidade }}
     />
   );
+}
+
+// Padrão de traços (traço, vão, traço, vão...) deslocado por `deslocamento` e cortado no comprimento `ate`:
+// equivale a strokeDashoffset, mas sem desenhar nada depois da ponta do fio.
+function tracosAte(padrao: number[], deslocamento: number, ate: number) {
+  const periodo = padrao.reduce((a, b) => a + b, 0);
+  let fase = ((deslocamento % periodo) + periodo) % periodo;
+  let i = 0;
+  while (fase >= padrao[i]) {
+    fase -= padrao[i];
+    i = (i + 1) % padrao.length;
+  }
+  const lista: number[] = [];
+  if (i % 2 === 1) lista.push(0); // começa dentro de um vão: traço vazio antes
+  let resto = padrao[i] - fase;
+  let feito = 0;
+  while (feito + resto < ate) {
+    lista.push(resto);
+    feito += resto;
+    i = (i + 1) % padrao.length;
+    resto = padrao[i];
+  }
+  const ultimo = Math.max(0, ate - feito);
+  if (i % 2 === 0) lista.push(ultimo, 1e6);
+  else lista.push(ultimo + 1e6);
+  return lista.map((n) => n.toFixed(1)).join(" ");
 }
 
 // a ida dos três fios: cada um leva IDA segundos e sai DEFASAGEM depois do anterior
@@ -303,19 +371,19 @@ function Fio({ ida, d, k, topo, fluxo, largada, reduzir }: { ida: string; d: str
   const revelado = useTransform(() => `${cab.get()} ${totalMV.get() + 10}`);
   const cometa = useTransform(cab, (c) => -(c - 70));
   const cometaVisivel = useTransform(prog, [0, 0.04, 0.9, 1], [0, 1, 1, 0]);
-  const mascara = `fio-mascara-${k}`;
+  // rajadas finas só no trecho já revelado: o padrão de traços é montado até a ponta do fio e acaba num vão
+  // longo. (Uma máscara do tamanho da página fazia o mesmo, mas custava quadros lentos ao rolar.)
+  const padrao = [26, 110 + k * 30, 8, 150 - k * 20];
+  const rajadas = useTransform(() => tracosAte(padrao, fluxo.get(), cab.get()));
 
   return (
     <g>
       <path ref={refIda} d={ida} fill="none" stroke="none" />
-      <mask id={mascara} maskUnits="userSpaceOnUse" x={0} y={0} width="100%" height="100%">
-        <motion.path d={d} fill="none" stroke="#fff" strokeWidth={14} strokeLinecap="round" style={{ strokeDasharray: revelado }} />
-      </mask>
       <motion.path ref={ref} d={d} fill="none" stroke="#cfe3f5" strokeWidth={1.4} strokeLinecap="round" style={{ strokeDasharray: revelado }} />
       {!reduzir && (
         <>
           {/* rajadas finas correndo dentro do fio, mais rápidas quando a pessoa rola */}
-          <motion.path d={d} fill="none" stroke="#9ccbef" strokeWidth={1.5} strokeLinecap="round" strokeDasharray={`26 ${110 + k * 30} 8 ${150 - k * 20}`} mask={`url(#${mascara})`} style={{ strokeDashoffset: fluxo, opacity: 0.85 }} />
+          <motion.path d={d} fill="none" stroke="#9ccbef" strokeWidth={1.5} strokeLinecap="round" style={{ strokeDasharray: rajadas, opacity: 0.85 }} />
           <motion.path d={d} fill="none" stroke="#86bdea" strokeWidth={1.9} strokeLinecap="round" strokeDasharray={`70 ${total + 200}`} style={{ strokeDashoffset: cometa, opacity: cometaVisivel }} />
         </>
       )}

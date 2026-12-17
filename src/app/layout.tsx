@@ -28,8 +28,8 @@ export const metadata: Metadata = {
     type: "website",
     url: `${site}/`,
     siteName: "Climatizar Cascavel",
-    // gerada por tools/og.cjs a partir da abertura da página
-    images: [{ url: `${site}/og.png`, width: 1200, height: 630, alt: "Climatizar Cascavel, ar gelado e limpo do jeito certo" }],
+    // gerada por tools/og.py: só a logo
+    images: [{ url: `${site}/og.png`, width: 1200, height: 630, alt: "Logo da Climatizar Cascavel" }],
   },
   twitter: { card: "summary_large_image", images: [`${site}/og.png`] },
 };
